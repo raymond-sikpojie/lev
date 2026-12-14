@@ -1,5 +1,11 @@
 /* Lev Innovations — site styles (light + dark) */
 
+/* Outfit, self-hosted (SIL Open Font License, see fonts/OFL.txt) */
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/outfit-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/outfit-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/outfit-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/outfit-latin-700-normal.woff2") format("woff2"); }
+
 /* Brand constants */
 :root {
   --teal: #14B8A6;
@@ -336,3 +342,20 @@ h3 { font-size: 22px; line-height: 1.25; font-weight: 600; }
 .form-status[data-kind="error"] { color: #C2410C; }
 :root[data-theme="dark"] .form-status[data-kind="error"] { color: #FDBA74; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-status[data-kind="error"] { color: #FDBA74; } }
+
+/* Long-form text (privacy page) */
+.prose { max-width: 760px; margin: 0 auto; }
+.prose h2 { font-size: 28px; margin: 48px 0 14px; }
+.prose h2:first-child { margin-top: 0; }
+.prose p, .prose li { color: var(--muted); font-size: 18px; }
+.prose p + p { margin-top: 12px; }
+.prose ul { padding-left: 22px; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.prose strong { color: var(--text); font-weight: 600; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.prose .updated { font-size: 15px; margin-bottom: 32px; }
+.prose table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 16px; }
+.prose th, .prose td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+.prose th { color: var(--text); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+mark.todo { background: #FDE68A; color: #1F2D5C; border-radius: 4px; padding: 0 4px; }
+.prose ul + p, .prose .table-scroll + p { margin-top: 16px; }
