@@ -28,7 +28,7 @@ python3 -m http.server 8000
 
 ## Before going live
 
-- **Contact form:** create a free form at [formspree.io](https://formspree.io), then replace `YOUR_FORM_ID` in `contact.html` with your form's ID. Until then, the form won't send anything.
+- **Contact form:** connected to Formspree (form `xqpbbpwk`). Enquiries arrive in the Formspree dashboard and by email. The script in `js/main.js` sends it in the background and shows errors next to each field; without JavaScript the form still posts to Formspree normally.
 - **Email address:** `hello@levinnovations.ie` is a placeholder. Search and replace it across the HTML files.
 - **Prices:** the packages say "price on request". Update them in `index.html` and `packages.html`.
 - **Footer links:** Privacy, Terms and LinkedIn are plain text for now.

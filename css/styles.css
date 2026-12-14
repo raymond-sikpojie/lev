@@ -325,3 +325,14 @@ h3 { font-size: 22px; line-height: 1.25; font-weight: 600; }
   html { scroll-behavior: auto; }
   body, .btn { transition: none; }
 }
+
+/* Form feedback */
+.field-error { min-height: 0; font-size: 14px; font-weight: 500; color: #C2410C; }
+:root[data-theme="dark"] .field-error { color: #FDBA74; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .field-error { color: #FDBA74; } }
+.field-error:empty { display: none; }
+.field input[aria-invalid], .field textarea[aria-invalid] { border-color: currentColor; border-color: #C2410C; }
+.form-status[data-kind="success"] { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
+.form-status[data-kind="error"] { color: #C2410C; }
+:root[data-theme="dark"] .form-status[data-kind="error"] { color: #FDBA74; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-status[data-kind="error"] { color: #FDBA74; } }

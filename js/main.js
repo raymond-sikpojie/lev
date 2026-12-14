@@ -36,26 +36,85 @@ if (themeToggle) {
 // Footer year
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-// Contact form: send via Formspree without leaving the page
+// Contact form: sent to Formspree in the background (AJAX).
+// Without JavaScript the form still posts to Formspree normally.
 const form = document.getElementById('contact-form');
 if (form) {
   const status = form.querySelector('.form-status');
+  const button = form.querySelector('button[type="submit"]');
+  const MESSAGES = {
+    name: 'Please tell us your name.',
+    email: 'Please enter a valid email address.',
+    time_drains: 'Please tell us at least one job you would like to hand over.',
+  };
+
+  const setStatus = (text, kind) => {
+    status.hidden = !text;
+    status.textContent = text || '';
+    status.dataset.kind = kind || '';
+  };
+
+  const setFieldError = (name, message) => {
+    const input = form.elements[name];
+    const slot = form.querySelector(`[data-error-for="${name}"]`);
+    if (input) input.toggleAttribute('aria-invalid', Boolean(message));
+    if (slot) slot.textContent = message || '';
+  };
+
+  const clearErrors = () => Object.keys(MESSAGES).forEach((name) => setFieldError(name, ''));
+
+  // Clear a field's error as soon as the visitor fixes it
+  Object.keys(MESSAGES).forEach((name) => {
+    const input = form.elements[name];
+    if (input) input.addEventListener('input', () => { if (input.checkValidity()) setFieldError(name, ''); });
+  });
+
   form.addEventListener('submit', async (e) => {
-    if (form.action.includes('YOUR_FORM_ID')) return; // not configured yet: let the browser handle it
     e.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
+    clearErrors();
+    setStatus('');
+
+    // Check required fields before sending
+    const invalid = Object.keys(MESSAGES).filter((name) => {
+      const input = form.elements[name];
+      return input && (!input.value.trim() || !input.checkValidity());
+    });
+    if (invalid.length) {
+      invalid.forEach((name) => setFieldError(name, MESSAGES[name]));
+      form.elements[invalid[0]].focus();
+      return;
+    }
+
     button.disabled = true;
-    status.hidden = false;
-    status.textContent = 'Sending…';
+    const label = button.textContent;
+    button.textContent = 'Sending…';
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error('Request failed');
-      form.reset();
-      status.textContent = 'Thanks! We will be in touch within one working day.';
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        form.reset();
+        setStatus('Thanks! We will be in touch within one working day to book your call.', 'success');
+        return;
+      }
+      // Formspree explains what went wrong, sometimes per field
+      const data = await res.json().catch(() => ({}));
+      const errors = Array.isArray(data.errors) ? data.errors : [];
+      const fieldErrors = errors.filter((err) => err.field && form.elements[err.field]);
+      fieldErrors.forEach((err) => setFieldError(err.field, err.message));
+      if (fieldErrors.length) {
+        form.elements[fieldErrors[0].field].focus();
+        setStatus('Please check the highlighted fields.', 'error');
+      } else {
+        setStatus(errors[0]?.message || 'Sorry, that did not send. Please try again in a moment.', 'error');
+      }
     } catch {
-      status.textContent = 'Sorry, that did not send. Please email hello@levinnovations.ie instead.';
+      setStatus('Sorry, that did not send. Please check your connection and try again.', 'error');
     } finally {
       button.disabled = false;
+      button.textContent = label;
     }
   });
 }
