@@ -70,6 +70,22 @@ if (form) {
     if (match) packageSelect.value = match.value;
   }
 
+  // After a successful send, swap the form for a clear thank-you panel
+  const success = form.querySelector('.form-success');
+  const showSuccess = () => {
+    if (!success) { setStatus('Thanks! We will be in touch within one working day to book your call.', 'success'); return; }
+    form.classList.add('is-sent');
+    success.hidden = false;
+    success.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    success.focus({ preventScroll: true });
+  };
+  const again = form.querySelector('[data-send-another]');
+  if (again) again.addEventListener('click', () => {
+    form.classList.remove('is-sent');
+    success.hidden = true;
+    form.elements.name.focus();
+  });
+
   const clearErrors = () => Object.keys(MESSAGES).forEach((name) => setFieldError(name, ''));
 
   // Clear a field's error as soon as the visitor fixes it
@@ -105,7 +121,7 @@ if (form) {
       });
       if (res.ok) {
         form.reset();
-        setStatus('Thanks! We will be in touch within one working day to book your call.', 'success');
+        showSuccess();
         return;
       }
       // Formspree explains what went wrong, sometimes per field
