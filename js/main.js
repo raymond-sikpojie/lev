@@ -143,3 +143,18 @@ if (form) {
     }
   });
 }
+
+// Tap-to-open lists: open on larger screens, closed (tap to open) on phones.
+(() => {
+  const lists = document.querySelectorAll('details.acc');
+  if (!lists.length) return;
+  const phone = window.matchMedia('(max-width: 600px)');
+  const sync = () => lists.forEach((d) => {
+    d.open = !phone.matches;
+    const s = d.querySelector('summary');
+    if (s) s.tabIndex = phone.matches ? 0 : -1;
+  });
+  lists.forEach((d) => d.querySelector('summary')?.addEventListener('click', (e) => { if (!phone.matches) e.preventDefault(); }));
+  sync();
+  phone.addEventListener('change', sync);
+})();
