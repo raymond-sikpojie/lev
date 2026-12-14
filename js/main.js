@@ -45,7 +45,7 @@ if (form) {
   const MESSAGES = {
     name: 'Please tell us your name.',
     email: 'Please enter a valid email address.',
-    time_drains: 'Please tell us at least one job you would like to hand over.',
+    time_drains: 'Please tell us at least one task you would like to hand over.',
   };
 
   const setStatus = (text, kind) => {
