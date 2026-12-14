@@ -376,23 +376,3 @@ mark.todo { background: #FDE68A; color: #1F2D5C; border-radius: 4px; padding: 0 
 @keyframes success-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .form-success { animation: none; } }
 .form-card.is-sent { justify-content: center; }
-
-/* Mobile: shorter pages. Card groups become swipeable rows instead of long stacks. */
-@media (max-width: 600px) {
-  .section { padding: 52px 0; }
-  .section-head { margin-bottom: 24px; gap: 12px; }
-  .swipe { display: flex !important; flex-wrap: nowrap; gap: 14px !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 24px; margin: 0 -24px; padding: 6px 24px 14px; scrollbar-width: none; }
-  .swipe::-webkit-scrollbar { display: none; }
-  .swipe::before { display: none !important; }
-  .swipe > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
-  .swipe:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
-  .packages.swipe { align-items: stretch; padding-top: 24px; }
-  .timeline.swipe .t-step { flex-direction: column; gap: 14px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-  .timeline.swipe .t-step:last-child { border-bottom: 1px solid var(--line); }
-  .steps.swipe .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  .promise { background: var(--deep-soft); border-radius: var(--radius); padding: 22px; }
-  .site-footer { padding: 44px 0 28px; }
-  .footer-top { gap: 28px; margin-bottom: 28px; }
-  .footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
-  .footer-cols div { gap: 10px; }
-}
