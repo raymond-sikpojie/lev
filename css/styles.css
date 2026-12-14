@@ -426,3 +426,24 @@ mark.todo { background: #FDE68A; color: #1F2D5C; border-radius: 4px; padding: 0 
   .footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
   .footer-cols div { gap: 10px; }
 }
+
+/* Phones: smaller cards */
+@media (max-width: 600px) {
+  .grid { gap: 12px; }
+  .card { padding: 20px 22px; gap: 10px; }
+  .card h3, .package h3, .why-card h3 { font-size: 18px; }
+  .card:has(> .icon-chip) { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 8px; }
+  .card:has(> .icon-chip) > p { grid-column: 1 / -1; }
+  .icon-chip--lg { width: 40px; height: 40px; }
+  .icon-chip--lg svg { width: 20px; height: 20px; }
+  .grid-4:not(:has(.glow-card)) { grid-template-columns: 1fr 1fr; }
+  .grid-4:not(:has(.glow-card)) .card { padding: 16px; }
+  .grid-4:not(:has(.glow-card)) .card h3 { font-size: 16px; }
+  .grid-4:not(:has(.glow-card)) .card p { font-size: 14px; }
+  .glow-card .area { font-size: 18px; padding: 8px 12px 10px; }
+  .package { padding: 24px 22px; gap: 14px; border-radius: 22px; }
+  .promise { gap: 14px; }
+  .promise .icon-chip { width: 40px; height: 40px; }
+  .mission, .vision { padding: 24px 22px; }
+  .name-story { padding: 22px; }
+}
