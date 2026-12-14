@@ -55,6 +55,14 @@
       <label class="field">Business type<input type="text" name="business_type" placeholder="e.g. Accountancy practice"></label>
       <label class="field">Team size<input type="text" name="team_size" placeholder="e.g. 12 people"></label>
     </div>
+    <label class="field">Package you're interested in
+      <select name="package">
+        <option value="Not sure yet">Not sure yet</option>
+        <option value="Starter">Starter: try AI on one problem</option>
+        <option value="Growth">Growth: automate a whole area</option>
+        <option value="Partner">Partner: AI across your company</option>
+      </select>
+    </label>
     <label class="field">Your top 3 time drains<textarea name="time_drains" rows="4" placeholder="e.g. chasing invoices, sorting email, updating our CRM" required></textarea><span class="field-error" data-error-for="time_drains" aria-live="polite"></span></label>
     <input type="hidden" name="_subject" value="New enquiry from the Lev Innovations website">
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">

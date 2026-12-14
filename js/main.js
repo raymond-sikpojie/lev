@@ -61,6 +61,15 @@ if (form) {
     if (slot) slot.textContent = message || '';
   };
 
+  // Pre-select the package from the button that brought the visitor here,
+  // e.g. contact.html?package=growth. Anything unknown stays on "Not sure yet".
+  const packageSelect = form.elements.package;
+  const chosen = (new URLSearchParams(window.location.search).get('package') || '').trim().toLowerCase();
+  if (packageSelect && chosen) {
+    const match = [...packageSelect.options].find((o) => o.value.toLowerCase() === chosen);
+    if (match) packageSelect.value = match.value;
+  }
+
   const clearErrors = () => Object.keys(MESSAGES).forEach((name) => setFieldError(name, ''));
 
   // Clear a field's error as soon as the visitor fixes it

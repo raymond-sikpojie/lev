@@ -359,3 +359,8 @@ h3 { font-size: 22px; line-height: 1.25; font-weight: 600; }
 .table-scroll { overflow-x: auto; }
 mark.todo { background: #FDE68A; color: #1F2D5C; border-radius: 4px; padding: 0 4px; }
 .prose ul + p, .prose .table-scroll + p { margin-top: 16px; }
+
+/* Package dropdown */
+.field select { font: inherit; font-weight: 400; font-size: 17px; padding: 14px 44px 14px 18px; border: 1.5px solid var(--line); border-radius: 14px; color: var(--text); background-color: var(--bg); appearance: none; -webkit-appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314B8A6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 18px; }
+.field select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field select option { color: #1F2D5C; background: #FFFFFF; }
