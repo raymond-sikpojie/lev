@@ -3,6 +3,7 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "redirects": [
+    { "source": "/services/enquiry-inbox-management", "destination": "/services/customer-enquiry-management", "statusCode": 301 },
     { "source": "/packages.html", "destination": "/prices.html", "permanent": true },
     { "source": "/trades.html", "destination": "/industries/quote-follow-up", "permanent": true },
     { "source": "/accountants.html", "destination": "/industries/accounting-bookkeeping", "permanent": true },

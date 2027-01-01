@@ -663,6 +663,7 @@ ul.price-list { list-style: none; padding: 0; }
 .option .offer-price small { display: block; font-size: 15px; font-weight: 400; color: var(--muted); }
 .option .btn { align-self: end; }
 .fit-note { max-width: 800px; margin: 0 auto 32px; text-align: center; font-size: 19px; }
+.fit-note + .fit-note { margin-top: -16px; }
 @media (max-width: 860px) {
   .compare { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .option, .option dl { display: flex; flex-direction: column; }
@@ -692,6 +693,9 @@ h3.list-title { font-size: 22px; }
 .full-choice[hidden] { display: none; }
 .form-stack { display: grid; gap: 16px; }
 @media (max-width: 600px) { .field select { font-size: 16px; padding-left: 14px; padding-right: 38px; background-position: right 12px center; } }
+/* Small phones: room for the longest service names */
+@media (max-width: 400px) { .form-card { padding-left: 12px; padding-right: 12px; } .field select { padding-left: 10px; padding-right: 28px; background-position: right 8px center; letter-spacing: -0.02em; } }
+@media (max-width: 340px) { .contact-grid { padding-left: 12px; padding-right: 12px; } .field select { font-size: 15px; } }
 
 /* Pricing: jump links */
 .jump { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 20px; margin-top: 8px; font-size: 15px; }
