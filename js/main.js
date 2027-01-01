@@ -45,7 +45,7 @@ if (form) {
   const MESSAGES = {
     name: 'Please tell us your name.',
     email: 'Please enter a valid email address.',
-    time_drains: 'Please tell us at least one task you would like to hand over.',
+    time_drains: 'Please tell us a little about what you need help with.',
   };
 
   const setStatus = (text, kind) => {
@@ -61,13 +61,13 @@ if (form) {
     if (slot) slot.textContent = message || '';
   };
 
-  // Pre-select the package from the button that brought the visitor here,
-  // e.g. contact.html?package=growth. Anything unknown stays on "Not sure yet".
-  const packageSelect = form.elements.package;
-  const chosen = (new URLSearchParams(window.location.search).get('package') || '').trim().toLowerCase();
-  if (packageSelect && chosen) {
-    const match = [...packageSelect.options].find((o) => o.value.toLowerCase() === chosen);
-    if (match) packageSelect.value = match.value;
+  // Pre-select the service from the link that brought the visitor here,
+  // e.g. contact.html?service=enquiries. Anything unknown stays on "Not sure yet".
+  const serviceSelect = form.elements.service;
+  const chosen = (new URLSearchParams(window.location.search).get('service') || '').trim().toLowerCase();
+  if (serviceSelect && chosen) {
+    const match = [...serviceSelect.options].find((o) => o.dataset.slug === chosen);
+    if (match) serviceSelect.value = match.value;
   }
 
   // After a successful send, swap the form for a clear thank-you panel
@@ -156,5 +156,12 @@ if (form) {
   });
   lists.forEach((d) => d.querySelector('summary')?.addEventListener('click', (e) => { if (!phone.matches) e.preventDefault(); }));
   sync();
+  // A link to one service, e.g. services.html#enquiries, opens it on phones too
+  const openTarget = () => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target && target.matches('details.acc')) { target.open = true; target.scrollIntoView(); }
+  };
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
   phone.addEventListener('change', sync);
 })();
