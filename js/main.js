@@ -45,7 +45,7 @@ if (form) {
   const MESSAGES = {
     name: 'Please tell us your name.',
     email: 'Please enter a valid email address.',
-    time_drains: 'Please tell us a little about what you need help with.',
+    task: 'Please tell us a little about the task.',
   };
 
   const setStatus = (text, kind) => {
@@ -57,23 +57,30 @@ if (form) {
   const setFieldError = (name, message) => {
     const input = form.elements[name];
     const slot = form.querySelector(`[data-error-for="${name}"]`);
-    if (input) input.toggleAttribute('aria-invalid', Boolean(message));
+    if (input) { if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
     if (slot) slot.textContent = message || '';
   };
 
-  // Pre-select the service from the link that brought the visitor here,
-  // e.g. contact.html?service=enquiries. Anything unknown stays on "Not sure yet".
-  const serviceSelect = form.elements.service;
-  const chosen = (new URLSearchParams(window.location.search).get('service') || '').trim().toLowerCase();
-  if (serviceSelect && chosen) {
-    const match = [...serviceSelect.options].find((o) => o.dataset.slug === chosen);
-    if (match) serviceSelect.value = match.value;
-  }
+  // The script shows its own messages, so switch off the browser's
+  form.noValidate = true;
+
+  // Pre-select the interest and industry from the link that brought the visitor here,
+  // e.g. contact.html?service=enquiries. Older links keep working. Anything unknown is ignored.
+  const params = new URLSearchParams(window.location.search);
+  const OLD = { accountancy: ['documents', 'accounting'], trades: ['quotes', 'quotes'] };
+  const asked = (params.get('service') || '').trim().toLowerCase();
+  const [service, industry] = OLD[asked] || [asked, params.get('industry')];
+  const preselect = (select, slug) => {
+    const match = slug && [...select.options].find((o) => o.dataset.slug === slug);
+    if (match) select.value = match.value;
+  };
+  preselect(form.elements.service, service);
+  preselect(form.elements.industry, industry);
 
   // After a successful send, swap the form for a clear thank-you panel
   const success = form.querySelector('.form-success');
   const showSuccess = () => {
-    if (!success) { setStatus('Thanks! We will be in touch within one working day to book your call.', 'success'); return; }
+    if (!success) { setStatus('Thanks, we’ve received your enquiry. We’ll reply within one working day.', 'success'); return; }
     form.classList.add('is-sent');
     success.hidden = false;
     success.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -133,10 +140,10 @@ if (form) {
         form.elements[fieldErrors[0].field].focus();
         setStatus('Please check the highlighted fields.', 'error');
       } else {
-        setStatus(errors[0]?.message || 'Sorry, that did not send. Please try again in a moment.', 'error');
+        setStatus(errors[0]?.message || 'Sorry, that didn’t send. Your answers are still here. Try again, or email hello@levinnovations.ie.', 'error');
       }
     } catch {
-      setStatus('Sorry, that did not send. Please check your connection and try again.', 'error');
+      setStatus('Sorry, that didn’t send. Your answers are still here. Check your connection and try again, or email hello@levinnovations.ie.', 'error');
     } finally {
       button.disabled = false;
       button.textContent = label;
