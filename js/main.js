@@ -77,6 +77,35 @@ if (form) {
   preselect(form.elements.service, service);
   preselect(form.elements.industry, industry);
 
+  // Phones use shorter labels. Where the closed dropdown doesn't show the full choice, it's written out below.
+  const narrow = window.matchMedia('(max-width: 600px)');
+  const ruler = document.createElement('canvas').getContext('2d');
+  const showFullChoice = (select) => {
+    const note = document.getElementById(`full-${select.name}`);
+    const o = select.selectedOptions[0];
+    const css = getComputedStyle(select);
+    ruler.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const room = select.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const shortened = o.dataset.slug !== 'unsure' && o.text !== o.value;
+    const show = Boolean(o.value) && (shortened || ruler.measureText(o.text).width > room);
+    note.hidden = !show;
+    note.textContent = show ? `You chose: ${o.value}` : '';
+  };
+  const fitLabels = () => ['service', 'industry'].forEach((name) => {
+    const select = form.elements[name];
+    [...select.options].forEach((o) => {
+      if (!o.dataset.narrow) return;
+      o.dataset.label ||= o.text;
+      o.text = narrow.matches ? o.dataset.narrow : o.dataset.label;
+    });
+    showFullChoice(select);
+  });
+  ['service', 'industry'].forEach((name) => form.elements[name].addEventListener('change', (e) => showFullChoice(e.target)));
+  form.addEventListener('reset', () => setTimeout(fitLabels));
+  window.addEventListener('resize', fitLabels);
+  document.fonts?.ready.then(fitLabels);
+  fitLabels();
+
   // The heading, button and fields follow the interest. Hidden answers stay in the form but aren't sent.
   const KINDS = {
     call: { title: 'Request a free call', intro: 'We’ll email you to agree a time.', done: 'We’ll email you within two working days to agree a time.' },

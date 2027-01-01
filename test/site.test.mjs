@@ -104,3 +104,21 @@ test('preview: labelled, not indexed, shows the same approved fees in both versi
   for (const f of ['prices.html', 'public-view/prices.html']) assert.ok(page(f, all).includes('€4,100'));
   build();
 });
+test('enquiry form: short labels keep the full submitted value', () => {
+  const contact = page('contact.html');
+  for (const [value, label] of [
+    ['Enquiry &amp; Inbox Management + Quote Preparation &amp; Follow-Up', 'Inbox Management + Quoting'],
+    ['Business AI Workspace Setup + Enquiry &amp; Inbox Management + Quote Preparation &amp; Follow-Up', 'AI Workspace + Inbox + Quoting'],
+    ['Business AI Workspace Setup + Document Processing &amp; Data Extraction', 'AI Workspace + Documents'],
+    ['Enquiry &amp; Inbox Management + Missed Calls &amp; Customer Support', 'Inbox + Missed Calls &amp; Support'],
+    ['Signs, print, windows, doors or fire and security', 'Print, signage, windows, doors &amp; security'],
+  ]) assert.match(contact, new RegExp(`<option value="${value.replaceAll('+', '\\+')}"[^>]*>${label.replaceAll('+', '\\+')}</option>`), label);
+});
+test('pricing: every jump link has a target, before the pilot', () => {
+  const prices = page('prices.html');
+  const nav = prices.split('<nav class="jump"')[1].split('</nav>')[0];
+  const ids = [...nav.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 7);
+  for (const id of ids) assert.equal(prices.split(`id="${id}"`).length, 2, id);
+  assert.ok(prices.indexOf('class="jump"') < prices.indexOf('id="pilot"') && prices.indexOf('id="pilot"') < prices.indexOf('id="fees"'));
+});

@@ -79,7 +79,7 @@ ${section(head('Trust', 'Your team stays in charge') + `<div class="grid grid-2"
 ${section(cta('What would you like to spend less time doing?', 'Tell us about one recurring task and the tools you use. We’ll help you work out whether a simpler setup could solve it.', btn(contact('unsure'), 'Tell us about a task') + `<a class="text-link" href="${CALL}">Request a free call</a>`))}`;
 };
 
-const servicesPage = ({ review }) => pageHero('Services', 'Practical help with everyday work', 'Our services suit small and medium-sized businesses in any sector. Start with one. Each has its own one-off fee and can be bought on its own, apart from the one extra.')
+const servicesPage = ({ review }) => pageHero('Services', 'Practical help with everyday work', 'Our services suit small and medium-sized businesses in any sector. Start with one. Each of our six core services has a one-off fee. You can choose just one or combine several. Monthly care is optional.')
   + section(head('Core services', 'Choose the problem you want to fix', 'All prices exclude VAT.') + serviceRows(inGroup('core'), review, { ids: true }) + `<p class="list-note">${CARE_SHORT}</p>`)
   + section(head('Specialist extra', 'Add to Enquiry & Inbox Management', 'This one extends Enquiry & Inbox Management. You need that service first.') + serviceRows(inGroup('extra'), review, { ids: true }), { petal: true, id: 'extras' })
   + section(head('Training', 'Help your team use AI well') + serviceRows([byId.workshop], review, { ids: true }), { id: 'support' })
@@ -114,18 +114,20 @@ const servicePage = (s) => ({ review }) => {
 
 const faq = (items) => `<div class="grid grid-2">${items.map(([q, a]) => `<details class="card card--white acc" open><summary><h3>${q}</h3></summary><p>${a}</p></details>`).join('')}</div>`;
 
+const JUMPS = [['pilot', 'Paid pilot'], ['fees', 'Core services'], ['specialist-extra', 'Specialist extra'], ['training', 'Training'], ['monthly-care', 'Optional monthly care'], ['setups', 'Suggested combinations'], ['faqs', 'FAQs']];
 const pricesPage = ({ review }) => {
   const fee = showsFee(pilot, review);
-  return pageHero('Fees and ways to start', 'Pricing', 'Each setup has a one-off fee. Ongoing help is optional and priced separately. Ask about any service directly, with no call, audit or pilot needed first.', `<div class="btn-row">${btn('#fees', 'See all fees')}${btn(contact('unsure'), 'Tell us about a task', 'outline')}</div>`)
+  return pageHero('Fees and ways to start', 'Pricing', 'Each setup has a one-off fee. Ongoing help is optional and priced separately. Ask about any service directly, with no call, audit or pilot needed first.', `<div class="btn-row">${btn(contact('unsure'), 'Tell us about a task', 'outline')}</div>
+  <nav class="jump" aria-labelledby="jump-label"><p id="jump-label">Jump to</p><ul>${JUMPS.map(([id, label]) => `<li><a class="text-link" href="#${id}">${label}</a></li>`).join('')}</ul></nav>`)
   + section(`<div class="narrow"><h2>Test one workflow first</h2><p class="lead">A paid pilot is a limited test of one workflow. We agree a starting figure and a measure of success, then compare the two.</p>${fee ? `<p><strong>${formatFee(pilot.fee)}, one-off, excluding VAT.</strong> If you go ahead with the matching full setup within 30 days, the full ${formatFee(pilot.fee)} comes off its price. Your written pilot terms confirm when the 30 days start.${pilot.approved ? '' : ' <span class="proposed">Proposed, not approved</span>'}</p>` : ''}<p>${btn(contact('pilot'), 'Ask about a pilot')}</p></div>`, { petal: true, id: 'pilot' })
   + section(`<h2 class="list-title">One-off setup fees</h2><p class="list-note"><strong>All prices exclude VAT.</strong> ${TIMING}</p>${feeRows(inGroup('core'), review)}
-  <h2 class="list-title">Specialist extra, one-off</h2><p class="list-note">Added to Enquiry &amp; Inbox Management, which you need first.</p>${feeRows(inGroup('extra'), review)}
-  <h2 class="list-title">Training, one-off</h2>${feeRows([byId.workshop], review)}
-  <h2 class="list-title">Optional monthly care</h2><p class="care-box">${CARE_FULL}</p>${feeRows([byId.care], review)}
+  <h2 class="list-title" id="specialist-extra">Specialist extra, one-off</h2><p class="list-note">Added to Enquiry &amp; Inbox Management, which you need first.</p>${feeRows(inGroup('extra'), review)}
+  <h2 class="list-title" id="training">Training, one-off</h2>${feeRows([byId.workshop], review)}
+  <h2 class="list-title" id="monthly-care">Optional monthly care</h2><p class="care-box">${CARE_FULL}</p>${feeRows([byId.care], review)}
   <p class="list-note">Care is ${careFee('quotes', review)} for quoting on its own and ${careFee('inbox-quotes', review)} for inbox management with quoting. For other live workflows, we agree the scope in writing. All prices exclude VAT.</p>
   <div class="includes"><strong>Every setup includes</strong><span>✓ Accounts you own</span><span>✓ Staff approval</span><span>✓ Testing and training</span><span>✓ Written handover</span></div>`, { id: 'fees' })
   + section(head('Quoting', 'Two ways to buy quoting') + quoteOptions(review), { petal: true, id: 'quoting' })
-  + section(head('Suggested setups', 'Common combinations', 'These are examples. You can choose any service on its own, in any sector.') + `<h3 class="list-title">Firms that send a lot of quotes</h3>${setupRows(QUOTE_SETUPS, review)}<h3 class="list-title">Accounting and bookkeeping practices</h3>${setupRows(DOCUMENT_SETUPS, review)}<p class="center-btn">${btn('/services.html', 'See individual services', 'outline')}</p>`, { id: 'setups' })
+  + section(head('Suggested setups', 'Common combinations', 'You can buy any of our six core services on its own, whatever your industry. Missed Calls & Customer Support is available only with Enquiry & Inbox Management.') + `<h3 class="list-title">Firms that send a lot of quotes</h3>${setupRows(QUOTE_SETUPS, review)}<h3 class="list-title">Accounting and bookkeeping practices</h3>${setupRows(DOCUMENT_SETUPS, review)}<p class="center-btn">${btn('/services.html', 'See individual services', 'outline')}</p>`, { id: 'setups' })
   + section(head('Questions', 'Good questions, straight answers') + faq([
     ['Is there a monthly payment?', `No, not unless you choose one. ${CARE_SHORT}`],
     ['Can I buy quoting on its own?', 'Yes. Quote Preparation & Follow-Up works with one inbox or one web form. You don’t need inbox management, an AI workspace or monthly care.'],
@@ -135,7 +137,7 @@ const pricesPage = ({ review }) => {
     ['Do I have to start with a call, pilot or audit?', 'No. You can ask about any service directly.'],
     ['Will AI send things without me checking?', `No. Your team reviews and sends every AI-drafted message. ${AUTO} Neither is written by AI.`],
     ['Can software I already have do this?', 'Sometimes. We check first, and if it can, we’ll tell you.'],
-  ]), { petal: true })
+  ]), { petal: true, id: 'faqs' })
   + section(cta('Want a price for your business?', 'Tell us about the task and the tools you use. We’ll tell you which service fits and what it won’t do.', btn(contact('unsure'), 'Request a quote') + `<a class="text-link" href="${CALL}">Request a free call</a>`));
 };
 
@@ -178,7 +180,11 @@ const aboutPage = () => pageHero('About', 'Practical AI help, based in Ireland',
   + section(head('Who we help', 'Irish SMEs in any sector') + `<div class="narrow"><p class="lead">Enquiries, quotes, documents and meetings take up time in most businesses. We’ve prepared detailed examples for ${`<a class="text-link" href="/industries/quote-follow-up">sign, print, window and door firms</a>`} and ${`<a class="text-link" href="/industries/accounting-bookkeeping">accounting and bookkeeping practices</a>`}. If yours isn’t one of them, <a class="text-link" href="/services.html">all our services</a> are open to you.</p></div>`)
   + section(cta('Tell us what takes too long', 'A couple of sentences is enough to start.', btn(contact('unsure'), 'Tell us about a task') + `<a class="text-link" href="${CALL}">Request a free call</a>`), { tight: true });
 
-const option = (v, label, slug) => `<option value="${esc(v)}"${slug ? ` data-slug="${slug}"` : ''}>${esc(label || v)}</option>`;
+// The value is what's sent, so it keeps the full name. `narrow` is a shorter label for phones.
+const option = (v, label, slug, narrow) => `<option value="${esc(v)}"${slug ? ` data-slug="${slug}"` : ''}${narrow ? ` data-narrow="${esc(narrow)}"` : ''}>${esc(label || v)}</option>`;
+// Shorter dropdown labels for the enquiry form only
+const SHORT = { 'inbox-quotes': 'Inbox Management + Quoting', 'workspace-inbox-quotes': 'AI Workspace + Inbox + Quoting', 'workspace-documents': 'AI Workspace + Documents', 'front-desk': 'Inbox + Missed Calls & Support' };
+const NARROW = { audit: 'Workflow Audit & Roadmap', documents: 'Document Processing', brief: 'Weekly Operations Brief' };
 const contactPage = ({ preview }) => `<div class="hero"><section class="container contact-grid">
   <div class="contact-copy">
     <p class="eyebrow">Get started</p>
@@ -200,17 +206,18 @@ const contactPage = ({ preview }) => `<div class="hero"><section class="containe
       <button class="btn btn--outline" type="button" data-send-another>Send another enquiry</button>
     </div>
     <label class="field">What are you interested in?
-      <select name="service">
+      <select name="service" aria-describedby="full-service">
         ${option('Not sure yet', 'Unsure', 'unsure')}
 <optgroup label="Ways to start">${option('Request a free call', '', 'call')}${option('Free Workflow Sample', '', 'sample')}${option('Paid pilot', '', 'pilot')}</optgroup>
-        <optgroup label="Core services">${inGroup('core').map((s) => option(s.name, '', s.id)).join('')}</optgroup>
-        <optgroup label="Services together">${Object.entries(setups).map(([id, ids]) => option(setupName(ids), '', id)).join('')}</optgroup>
-        <optgroup label="Extra for inbox management">${inGroup('extra').map((s) => option(`${byId[s.requires].name} + ${s.name}`, '', s.id)).join('')}</optgroup>
+        <optgroup label="Core services">${inGroup('core').map((s) => option(s.name, '', s.id, NARROW[s.id])).join('')}</optgroup>
+        <optgroup label="Services together">${Object.entries(setups).map(([id, ids]) => option(setupName(ids), SHORT[id], id)).join('')}</optgroup>
+        <optgroup label="Extra for inbox management">${inGroup('extra').map((s) => option(`${byId[s.requires].name} + ${s.name}`, SHORT[s.id], s.id)).join('')}</optgroup>
         <optgroup label="Training">${option(byId.workshop.name, '', 'workshop')}</optgroup>
-        <optgroup label="Support for a live workflow">${option(`Ask about support (${byId.care.name.toLowerCase()})`, '', 'care')}</optgroup>
+        <optgroup label="Support for a live workflow">${option(`Ask about support (${byId.care.name.toLowerCase()})`, '', 'care', 'Ask about support')}</optgroup>
         ${option('Other', '', 'other')}
       </select>
     </label>
+    <p class="full-choice" id="full-service" hidden></p>
     <p class="care-note" data-care-note>${CARE_SHORT}</p>
     <div class="form-row">
       <label class="field">Your name<input type="text" name="name" autocomplete="name" required aria-describedby="e-name"><span class="field-error" id="e-name" data-error-for="name" aria-live="polite"></span></label>
@@ -218,11 +225,10 @@ const contactPage = ({ preview }) => `<div class="hero"><section class="containe
     </div>
     <label class="field" data-task-only>Which task would you like to improve?<textarea name="task" rows="4" placeholder="For example, we retype order details from emails" aria-describedby="e-task"></textarea><span class="field-error" id="e-task" data-error-for="task" aria-live="polite"></span></label>
     <fieldset class="optional"><legend>Optional details</legend>
-    <div class="form-row">
       <label class="field">Company<input type="text" name="company" autocomplete="organization"></label>
-      <label class="field">Industry<select name="industry">${option('', 'Choose one')}${option('Signs, print, windows, doors or fire and security', '', 'quotes')}${option('Accounting or bookkeeping', '', 'accounting')}${['Construction or trades', 'Professional services', 'Retail or hospitality', 'Manufacturing or distribution', 'Health or care', 'Other', 'Unsure'].map((o) => option(o)).join('')}</select></label>
-    </div>
-    <div class="form-row" data-task-only>
+      <label class="field">Industry<select name="industry" aria-describedby="full-industry">${option('', 'Choose one')}${option('Signs, print, windows, doors or fire and security', 'Print, signage, windows, doors & security', 'quotes', 'Print, signs, doors & security')}${option('Accounting or bookkeeping', '', 'accounting')}${['Construction or trades', 'Professional services', 'Retail or hospitality', 'Manufacturing or distribution', 'Health or care', 'Other', 'Unsure'].map((o) => option(o)).join('')}</select></label>
+      <p class="full-choice" id="full-industry" hidden></p>
+    <div class="form-stack" data-task-only>
       <label class="field">Tools you use now<input type="text" name="tools" placeholder="For example, Outlook and Excel"></label>
       <label class="field">How often does it come up?<select name="monthly_workload">${option('', 'Choose one')}${['Up to 20 times a month', '21 to 100 times a month', '101 to 500 times a month', 'More than 500 times a month', 'Unsure'].map((o) => option(o)).join('')}</select></label>
     </div></fieldset>
