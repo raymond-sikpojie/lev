@@ -710,6 +710,7 @@ h2.list-title[id] { scroll-margin-top: 32px; }
 .channels li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 15px; font-weight: 500; }
 .channels svg { width: 17px; height: 17px; color: var(--accent-text); flex: none; }
 .channels-label { margin: 24px 0 10px; text-align: center; font-size: 15px; color: var(--muted); }
+.channels-note { margin: 10px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
 .channel-box { display: grid; gap: 12px; }
 .channel-box h3 { font-size: 20px; }
 .channel-box .channels { justify-content: flex-start; }

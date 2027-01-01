@@ -70,7 +70,7 @@ const quotePage = ({ review }) => pageHero('For sign makers, printers, window an
     ['“We need an A-board and lettering for two windows. How much would that be?”', 'Website form', 'A draft reply asks for the window sizes and the artwork.'],
     ['“Can you price six replacement windows and a front door?”', 'Email', 'The items are listed for the quote, and a draft reply asks for approximate sizes.'],
     ['“We’re moving into a new unit and need an alarm installed. Can you quote?”', 'WhatsApp Business', 'It’s logged as an installation and passed to a named person, as it needs a site visit.'],
-    ['“Our fire alarm is due its yearly service. What would that cost?”', 'SMS', 'A draft quote uses your approved maintenance price, if it’s on your list.'],
+    ['“Our fire alarm is due its yearly service. What would that cost?”', 'SMS, where available', 'A draft quote uses your approved maintenance price, if it’s on your list.'],
     ['“Any news on the quote for our new sign?”', 'WhatsApp Business', 'The quote is found and a draft update is ready to check.'],
     ['A quote for printed brochures, sent seven days ago with no decision', 'Email', 'The day 7 follow-up is drafted, if the first one was sent and the customer hasn’t replied.'],
   ]), { petal: true, id: 'messages' })
@@ -104,7 +104,7 @@ const accountingPage = ({ review }) => pageHero('For accounting and bookkeeping 
     ['“We’ve just set up a limited company and need an accountant.”', 'Website form', 'It’s assigned as a new client enquiry, with a draft reply asking about the business.'],
     ['“Could I move Thursday’s appointment to next week?”', 'WhatsApp Business', 'It’s passed to whoever keeps the diary, with a draft reply.'],
     ['“Do you look after payroll for small teams?”', 'Email', 'A draft reply uses your approved service information.'],
-    ['“Is there any update on my accounts?”', 'SMS', 'It’s assigned to the person handling the file, with a draft reply.'],
+    ['“Is there any update on my accounts?”', 'SMS, where available', 'It’s assigned to the person handling the file, with a draft reply.'],
     ['Two records are still outstanding for a client', 'Email', 'A draft reminder says what’s missing and points to your secure upload channel.'],
   ]) + `<p class="care-box"><strong>Keep sensitive documents out of SMS and WhatsApp.</strong> Financial records, identity documents and confidential details should go through a secure channel your practice has chosen. Draft replies can point clients to it.</p><p class="list-note">${link(byId.enquiries.path, 'See Customer Enquiry Management')} ${CHANNEL_SHORT} ${CHANNEL_COSTS}</p><p class="center-btn">${btn(A('enquiries'), 'Discuss my enquiries', 'outline')}</p>`, { id: 'messages' })
   + section(head('Suggested setups', 'What practices like yours might choose') + setupRows(DOCUMENT_SETUPS, review) + nextLinks([['/services.html', 'See individual services'], ['/prices.html', 'See all pricing'], ['/trust.html#data', 'How client data is handled'], ['/trust.html#approvals', 'What your team approves']]), { petal: true })

@@ -129,7 +129,11 @@ test('all four channels are named wherever channel support is described, with no
   const prices = page('prices.html');
   assert.match(prices, /Four communication channels included/);
   for (const q of ['Which communication channels do you support?', 'Do I pay extra to connect more channels?', 'Can I keep my existing business phone number?', 'Can customers reply directly to text messages?', 'Can I use WhatsApp and SMS for quoting without purchasing enquiry management?', 'Will AI send messages without my approval?']) assert.equal(prices.split(q).length, 2, q);
-  assert.match(page('services/missed-calls-customer-support/index.html'), /Where two-way SMS is configured/);
+  // Text replies stay conditional until an Irish provider has passed a send-and-reply test
+  for (const [f, html] of pub) assert.ok(!/two-way SMS is configured|reply directly to text messages\?<\/h3><\/summary><p>Yes/i.test(html), f);
+  for (const f of ['index.html', 'services.html', 'prices.html']) assert.match(page(f), /SMS depends on your number and provider/, f);
+  for (const f of ['prices.html', 'services/customer-enquiry-management/index.html', 'services/quote-follow-up/index.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html']) assert.match(page(f), /We don’t promise incoming texts or text replies until/, f);
+  assert.match(page('services/missed-calls-customer-support/index.html'), /Replying to the text itself isn’t available as standard/);
 });
 test('enquiry form: contact methods are optional native checkboxes', () => {
   const boxes = [...page('contact.html').matchAll(/<input type="checkbox" name="customer_contact_methods" value="([^"]+)">/g)].map((m) => m[1]);
