@@ -122,3 +122,16 @@ test('pricing: every jump link has a target, before the pilot', () => {
   for (const id of ids) assert.equal(prices.split(`id="${id}"`).length, 2, id);
   assert.ok(prices.indexOf('class="jump"') < prices.indexOf('id="pilot"') && prices.indexOf('id="pilot"') < prices.indexOf('id="fees"'));
 });
+const FOUR = /email[^<]{0,12}website (enquiry )?forms?[^<]{0,12}WhatsApp (Business|message)[^<]{0,12}(SMS|texts)/i;
+test('all four channels are named wherever channel support is described, with no limits or per-channel charge', () => {
+  for (const f of ['index.html', 'services.html', 'prices.html', 'industries/index.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html', ...['enquiry-inbox-management', 'quote-follow-up', 'monitoring-support'].map((x) => `services/${x}/index.html`)]) assert.match(page(f), FOUR, f);
+  for (const [f, html] of pub) assert.ok(!/one (email )?inbox|one web form|email or website form|one communication channel|up to three (enquiry )?channels|three-channel|new channels|channels[^<]{0,30}quoted separately/i.test(html), f);
+  const prices = page('prices.html');
+  assert.match(prices, /Four communication channels included/);
+  for (const q of ['Which communication channels do you support?', 'Do I pay extra to connect more channels?', 'Can I keep my existing business phone number?', 'Can customers reply directly to text messages?', 'Can I use WhatsApp and SMS for quoting without purchasing inbox management?', 'Will AI send messages without my approval?']) assert.equal(prices.split(q).length, 2, q);
+  assert.match(page('services/missed-calls-customer-support/index.html'), /Where two-way SMS is configured/);
+});
+test('enquiry form: contact methods are optional native checkboxes', () => {
+  const boxes = [...page('contact.html').matchAll(/<input type="checkbox" name="customer_contact_methods" value="([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(boxes, ['Email', 'Website enquiry form', 'WhatsApp', 'SMS (text messages)', 'Phone calls', 'Other']);
+});

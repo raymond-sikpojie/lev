@@ -157,6 +157,14 @@ if (form) {
     if (input) input.addEventListener('input', () => { if (input.checkValidity()) setFieldError(name, ''); });
   });
 
+  // Several ticked boxes go as one line of text, so every choice shows in the notification email
+  const enquiry = () => {
+    const data = new FormData(form);
+    const ways = data.getAll('customer_contact_methods');
+    if (ways.length) data.set('customer_contact_methods', ways.join(', '));
+    return data;
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearErrors();
@@ -179,7 +187,7 @@ if (form) {
     try {
       const res = await fetch(form.action, {
         method: 'POST',
-        body: new FormData(form),
+        body: enquiry(),
         headers: { Accept: 'application/json' },
       });
       if (res.ok) {

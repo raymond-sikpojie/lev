@@ -700,3 +700,23 @@ h3.list-title { font-size: 22px; }
 .jump a { display: inline-block; padding: 8px 0; }
 h2.list-title[id] { scroll-margin-top: 32px; }
 @media (max-width: 720px) { .jump { flex-direction: column; align-items: center; } }
+
+/* Supported communication channels */
+.channels { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.channels li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 15px; font-weight: 500; }
+.channels svg { width: 17px; height: 17px; color: var(--accent-text); flex: none; }
+.channels-label { margin: 24px 0 10px; text-align: center; font-size: 15px; color: var(--muted); }
+.channel-box { display: grid; gap: 12px; }
+.channel-box h3 { font-size: 20px; }
+.channel-box .channels { justify-content: flex-start; }
+.channel-box .small { font-size: 15px; }
+.channels + .message-list { margin-top: 28px; }
+.message-list .price-row:hover { background: none; }
+
+/* Enquiry form: how customers get in touch */
+.contact-ways { border: 0; margin: 0; padding: 0; min-width: 0; }
+.contact-ways legend { padding: 0; font-weight: 500; }
+.contact-ways p { margin: 2px 0 10px; font-size: 15px; color: var(--muted); }
+.contact-ways > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.contact-ways .choice { font-size: 16px; }
+@media (max-width: 420px) { .contact-ways > div { grid-template-columns: minmax(0, 1fr); } }

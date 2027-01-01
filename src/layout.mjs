@@ -1,4 +1,4 @@
-import { byId, inGroup, priceView, services, setups, setupName, totalView, unapprovedAmounts } from './services.mjs';
+import { byId, CHANNELS, inGroup, priceView, services, setups, setupName, totalView, unapprovedAmounts } from './services.mjs';
 
 export const SITE = 'https://levinnovations.ie';
 export const EMAIL = 'hello@levinnovations.ie';
@@ -13,6 +13,9 @@ export const icons = {
   people: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>', 2.2, '#14B8A6'),
   shield: svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>', 2.2, '#14B8A6'),
   pin: svg('<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>'),
+  form: svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h3"/>'),
+  chat: svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5Z"/>'),
+  sms: svg('<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/>'),
   phone: svg('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
 };
 const mark = (fill) => `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M39.13 0H66.34C79.57 0 88.4 9.56 86.92 22.79L70.01 180.15C68.54 191.91 59.72 200 47.95 200H20.75C7.51 200 -1.31 190.44 0.16 177.21L17.07 19.85C18.54 8.09 27.37 0 39.13 0Z" fill="${fill}"/><path d="M183.25 157.35H50.9C41.96 157.35 34.72 164.6 34.72 173.53V183.82C34.72 192.76 41.96 200 50.9 200H183.25C192.18 200 199.42 192.76 199.42 183.82V173.53C199.42 164.6 192.18 157.35 183.25 157.35Z" fill="${fill}"/><circle cx="147.22" cy="108.09" r="49.26" fill="#14B8A6"/></svg>`;
@@ -50,22 +53,28 @@ export const sample = (s, heading = 'h3') => `<div class="sample">
 export const CARE_SHORT = 'Monthly care is optional and charged separately. You can run the setup yourself after handover.';
 export const CARE_FULL = '<strong>There is no mandatory monthly payment to Lev Innovations.</strong> Your one-off setup includes testing, training and a written handover. You own the setup and can run it yourself. If you would like us to monitor it, investigate issues and make ongoing improvements, you can choose monthly care. You can cancel care with 30 days’ notice and keep your setup. You pay any software, AI, API and messaging charges directly to the providers.';
 export const TIMING = 'Delivery times are estimates. They start on the agreed project start date, once the access and materials we need are available.';
+const CHANNEL_ICONS = [icons.mail, icons.form, icons.chat, icons.sms];
+export const channelRow = `<ul class="channels" aria-label="Supported communication channels">${CHANNELS.map((c, i) => `<li>${CHANNEL_ICONS[i]}${c}</li>`).join('')}</ul>`;
+export const CHANNEL_COSTS = 'WhatsApp Business and SMS require compatible accounts and supported messaging providers. Third-party subscriptions, messaging fees and telephone number charges may apply. We confirm any expected costs with you before work begins.';
+export const CHANNEL_SHORT = 'Email, website forms, WhatsApp Business and SMS are included in the setup fee. There’s no extra setup charge for using more of them.';
 export const CALL_LABEL = 'Request a free call';
 
 const tag = (p) => `<span class="price-amt"><b>${p.main}</b>${[p.unit, ...p.notes].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}${p.proposed ? '<span class="proposed">Proposed, not approved</span>' : ''}</span>`;
 export const priceTag = (s, review) => tag(priceView(s.price, review));
 // A list of services where the whole row opens the service page
-export const serviceRows = (list, review, { prices = true, ids = false } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${ids ? ` id="${s.id}"` : ''}><span class="price-name"><b>${esc(s.name)}</b><span>${esc(s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
+export const serviceRows = (list, review, { prices = true, ids = false, intros = false } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${ids ? ` id="${s.id}"` : ''}><span class="price-name"><b>${esc(s.name)}</b><span>${esc((intros && s.intro) || s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
 
 // Rows with a price and their own action. The name opens the service page, the button opens the form.
 const askRow = (name, lines, price, href, label, about) => `<li class="price-row price-row--ask"><div class="price-name">${name}${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${tag(price)}<a class="btn btn--outline btn--small" href="${href}">${label}<span class="sr-only"> ${esc(about)}</span></a></li>`;
 const nameLink = (s) => `<a class="price-link" href="${s.path}">${esc(s.name)}</a>`;
 export const feeRows = (list, review) => `<ul class="price-list">${list.map((s) => askRow(nameLink(s), [esc(s.formal || s.short), s.timing && s.group === 'core' && `Estimated delivery: ${s.timing}`], priceView(s.price, review), contact(s.id), s.id === 'care' ? 'Ask about support' : 'Request a quote', s.id === 'care' ? '' : `for ${s.name}`)).join('')}</ul>`;
 // Suggested combinations: [customer need, service or setup id, industry]
+// Examples of messages: [message, channel, what is prepared]
+export const messageRows = (rows) => `<ul class="price-list message-list">${rows.map(([said, channel, then]) => `<li class="price-row"><span class="price-name"><b>${said}</b><span><strong>${channel}.</strong> ${then}</span></span></li>`).join('')}</ul>`;
 export const setupRows = (rows, review) => `<ul class="price-list">${rows.map(([need, id, industry]) => {
   const ids = setups[id] || [id];
   return askRow(`<b>${esc(need)}</b>`, [ids.map((i) => `<a class="text-link" href="${byId[i].path}">${esc(byId[i].name)}</a>`).join(' + ')], totalView(ids, review), contact(id, industry ? `&industry=${industry}` : ''), 'Request a quote', `for ${setupName(ids)}`);
-}).join('')}</ul><p class="list-note">Totals are one-off setup fees. They exclude VAT, monthly care and software charges. ${CARE_SHORT}</p>`;
+}).join('')}</ul><p class="list-note">Totals are one-off setup fees. They exclude VAT, monthly care, software and messaging charges. ${rows.some(([, id]) => (setups[id] || [id]).some((i) => byId[i].channels)) ? `${CHANNEL_SHORT} ` : ''}${CARE_SHORT}</p>`;
 
 export function shell({ path, title, description, body, module, jsonld }, { base, review, preview }) {
   const canonical = SITE + (path === '/' ? '/' : path);

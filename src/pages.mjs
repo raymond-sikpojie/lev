@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { byId, inGroup, pilot, priceView, services, setups, setupName, showsFee, formatFee, careFor } from './services.mjs';
-import { btn, CARE_FULL, CARE_SHORT, feeRows, setupRows, TIMING, checks, contact, cta, EMAIL, esc, head, icons, link, pageHero, priceTag, sample, section, serviceRows, SITE, mark } from './layout.mjs';
+import { btn, CARE_FULL, CARE_SHORT, CHANNEL_COSTS, CHANNEL_SHORT, channelRow, feeRows, setupRows, TIMING, checks, contact, cta, EMAIL, esc, head, icons, link, pageHero, priceTag, sample, section, serviceRows, SITE, mark } from './layout.mjs';
 import { industryPages, quoteOptions, QUOTE_SETUPS, DOCUMENT_SETUPS } from './industries.mjs';
 
 const CALL = contact('call');
 
 // The homepage selector. Each answer shows an example, the service and one next action.
 const tasks = [
-  { id: 'enquiries', label: 'Enquiries go unanswered', text: 'Each enquiry gets a named owner and a draft reply to check.', service: 'enquiries', action: [contact('enquiries'), 'Discuss my enquiries'] },
+  { id: 'enquiries', label: 'Enquiries go unanswered', text: 'Enquiries from email, website forms, WhatsApp Business and SMS each get a named owner and a draft reply to check.', service: 'enquiries', action: [contact('enquiries'), 'Discuss my enquiries'] },
   { id: 'quotes', label: 'We forget to follow up on quotes', text: 'Each sent quote gets a dated follow-up draft, until the customer replies.', service: 'quotes', action: ['/industries/quote-follow-up#quote-check', 'Check my quote follow-up'], more: [contact('quotes'), 'Ask about quoting only'] },
   { id: 'documents', label: 'We retype the same information', text: 'Details are read for you, and anything doubtful goes to a review queue.', service: 'documents', action: ['/industries/accounting-bookkeeping#demo', 'Try the document demo'] },
   { id: 'ai', label: 'Staff are unsure how to use AI', text: 'Approved templates give everyone a safe place to start. Practical training shows them how to check the results.', service: 'workspace', action: [contact('workspace'), 'Ask about a workspace'], more: [byId.workshop.path, 'See practical staff training'] },
@@ -57,7 +57,7 @@ const home = ({ review }) => {
     <div class="deco deco-ball" aria-hidden="true" style="width:250px;height:250px;right:-10px;top:-20px"></div>
     <div class="monday-card">
       <div><p class="sample-label">Illustrative example</p><p class="title">Ready for your team</p></div>
-      ${task(icons.mail, 'New enquiry assigned to Niamh', 'Draft reply ready to check')}
+      ${task(icons.chat, 'WhatsApp enquiry assigned to Niamh', 'Draft reply ready to check')}
       ${task(icons.quote, 'Quote follow-up, day 3', 'Waiting for approval')}
       ${task(icons.doc, 'Sales statement: VAT doesn’t match', 'Flagged for review')}
     </div>
@@ -70,7 +70,7 @@ ${section(head('Industries', 'Two examples of what we do') + `<div class="grid g
   <article class="card"><p class="eyebrow">Signs, print, windows, doors and security</p><h3>Sent quotes that go quiet</h3><p>Enquiries wait for a reply, and nobody is sure which quotes were followed up.</p><p><strong>What we prepare:</strong> a request for missing sizes, then follow-up drafts on days 3, 7 and 14.</p><div class="card-actions">${btn('/industries/quote-follow-up#quote-check', 'Check my quote follow-up')}${link('/industries/quote-follow-up', 'See the full example')}</div></article>
   <article class="card"><p class="eyebrow">Accounting and bookkeeping</p><h3>Documents your team still retypes</h3><p>Some client documents don’t suit the software you have, so someone types them in.</p><p><strong>What we prepare:</strong> the details in a review list, with gaps, mismatches and duplicates flagged.</p><div class="card-actions">${btn('/industries/accounting-bookkeeping#demo', 'Try the document demo')}${link('/industries/accounting-bookkeeping', 'See the full example')}</div></article>
   </div><p class="center-btn">${btn('/services.html', 'Explore solutions for other businesses', 'outline')}</p>`, { petal: true })}
-${section(head('Services', 'Six ways we can help', 'For small and medium-sized businesses in any sector. Each one is scoped to your business.') + serviceRows(inGroup('core'), review, { prices: false }) + `<p class="more-links">Also available: <a class="text-link" href="${byId['front-desk'].path}">missed calls and customer support</a>, <a class="text-link" href="${byId.workshop.path}">staff training</a>, <a class="text-link" href="${byId.care.path}">optional monthly care</a> and <a class="text-link" href="/prices.html">pricing</a>.</p>`)}
+${section(head('Services', 'Six ways we can help', 'For small and medium-sized businesses in any sector. Each one is scoped to your business.') + serviceRows(inGroup('core'), review, { prices: false, intros: true }) + `<p class="channels-label">Channels for enquiries and quotes</p>${channelRow}<p class="more-links">Also available: <a class="text-link" href="${byId['front-desk'].path}">missed calls and customer support</a>, <a class="text-link" href="${byId.workshop.path}">staff training</a>, <a class="text-link" href="${byId.care.path}">optional monthly care</a> and <a class="text-link" href="/prices.html">pricing</a>.</p>`)}
 ${section(head('How it works', 'Start with one task') + `<div class="steps">${steps.map(([t, s], i) => `<div class="step"><span class="step-num" aria-hidden="true">${i + 1}</span><h3>${t}</h3><p>${s}</p></div>`).join('')}</div><p class="center-btn">${btn('/how-it-works.html', 'See the full process', 'outline')}</p>`, { petal: true })}
 ${section(head('Trust', 'Your team stays in charge') + `<div class="grid grid-2">
   <div class="promise"><span class="icon-chip">${icons.people}</span><div><h3>Staff approve what goes out</h3><p>Your team reviews and sends AI-drafted replies, quotes, follow-ups and document requests. The only automatic messages are two fixed ones you choose and approve.</p></div></div>
@@ -80,7 +80,7 @@ ${section(cta('What would you like to spend less time doing?', 'Tell us about on
 };
 
 const servicesPage = ({ review }) => pageHero('Services', 'Practical help with everyday work', 'Our services suit small and medium-sized businesses in any sector. Start with one. Each of our six core services has a one-off fee. You can choose just one or combine several. Monthly care is optional.')
-  + section(head('Core services', 'Choose the problem you want to fix', 'All prices exclude VAT.') + serviceRows(inGroup('core'), review, { ids: true }) + `<p class="list-note">${CARE_SHORT}</p>`)
+  + section(head('Core services', 'Choose the problem you want to fix', 'All prices exclude VAT.') + serviceRows(inGroup('core'), review, { ids: true, intros: true }) + `<p class="channels-label">Channels included for enquiries and quotes</p>${channelRow}<p class="list-note">${CARE_SHORT}</p>`)
   + section(head('Specialist extra', 'Add to Enquiry & Inbox Management', 'This one extends Enquiry & Inbox Management. You need that service first.') + serviceRows(inGroup('extra'), review, { ids: true }), { petal: true, id: 'extras' })
   + section(head('Training', 'Help your team use AI well') + serviceRows([byId.workshop], review, { ids: true }), { id: 'support' })
   + section(head('Optional monthly care', 'If you’d like us to look after it', CARE_SHORT) + serviceRows([byId.care], review, { ids: true }), { petal: true })
@@ -102,12 +102,12 @@ const servicePage = (s) => ({ review }) => {
   const actions = quoting
     ? btn(contact('quotes'), 'Ask about quoting only') + btn(contact('inbox-quotes'), 'Ask about inbox and quoting', 'outline')
     : s.tool ? btn(...s.tool) + btn(contact(s.id), s.action, 'outline') : btn(contact(s.id), s.action);
-  return pageHero(`<a href="/services.html">Services</a> / ${kind}`, esc(s.name), esc(s.short), `<div class="btn-row">${actions}</div>${quoting ? `<p>${link(...s.tool)}</p>` : ''}`)
+  return pageHero(`<a href="/services.html">Services</a> / ${kind}`, esc(s.name), esc(s.intro || s.short), `${s.channels ? channelRow : ''}<div class="btn-row">${actions}</div>${quoting ? `<p>${link(...s.tool)}</p>` : ''}`)
     + (quoting ? section(head('Two ways to buy', 'On its own, or with your inbox') + quoteOptions(review), { id: 'options' }) : '')
     + section(`${s.requires ? `<p class="prereq"><strong>Needs <a class="text-link" href="${byId[s.requires].path}">${esc(byId[s.requires].name)}</a>.</strong> This is an extra to that service and isn’t sold on its own.</p>` : ''}${s.id === 'care' ? `<p class="care-box care-box--top">${CARE_FULL}</p>` : ''}
-  <div class="detail"><div class="detail-main"><p class="lead">${esc(s.who)}</p><h2>What you receive</h2>${checks(s.receives)}<h2>What stays with your team</h2><p>${esc(s.staff)}</p><h2>What’s covered</h2><p>${esc(s.limits)}</p>${s.id === 'care' ? `<h2>What it costs</h2><ul class="plain-list"><li><strong>Quote Preparation &amp; Follow-Up on its own:</strong> ${careFee('quotes', review)}</li><li><strong>Enquiry &amp; Inbox Management with quoting:</strong> ${careFee('inbox-quotes', review)}</li><li><strong>Other live workflows:</strong> ${p.main}${p.unit ? ' a month' : ''}, with the scope agreed in writing</li><li><strong>No care:</strong> €0 a month to Lev Innovations</li></ul><p>All care prices exclude VAT and are separate from the setup fee.</p>` : ''}${s.timing ? `<h2>${s.id === 'care' ? 'Notice' : 'Estimated delivery'}</h2><p>${esc(s.timing)}.${s.id === 'care' ? '' : ` ${TIMING}`}</p>` : ''}</div>
+  <div class="detail"><div class="detail-main"><p class="lead">${esc(s.who)}</p><h2>What you receive</h2>${checks(s.receives)}<h2>What stays with your team</h2><p>${esc(s.staff)}</p>${s.text ? `<h2>${s.text[0]}</h2>${s.text[1].map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}<h2>What’s covered</h2><p>${esc(s.limits)}</p>${s.id === 'care' ? `<h2>What it costs</h2><ul class="plain-list"><li><strong>Quote Preparation &amp; Follow-Up on its own:</strong> ${careFee('quotes', review)}</li><li><strong>Enquiry &amp; Inbox Management with quoting:</strong> ${careFee('inbox-quotes', review)}</li><li><strong>Other live workflows:</strong> ${p.main}${p.unit ? ' a month' : ''}, with the scope agreed in writing</li><li><strong>No care:</strong> €0 a month to Lev Innovations</li></ul><p>All care prices exclude VAT and are separate from the setup fee.</p>` : ''}${s.timing ? `<h2>${s.id === 'care' ? 'Notice' : 'Estimated delivery'}</h2><p>${esc(s.timing)}.${s.id === 'care' ? '' : ` ${TIMING}`}</p>` : ''}</div>
   <div class="detail-side">${sample(s.sample, 'h2')}
-  <div class="card price-card"><h2>Price</h2><p class="offer-price">${p.main}</p>${p.unit ? `<p>${esc(p.unit)}</p>` : ''}${p.notes.map((n) => `<p>${esc(n)}${/€/.test(n) ? ', excluding VAT' : ''}</p>`).join('')}${p.proposed ? '<p class="proposed">Proposed, not approved</p>' : ''}${s.automation ? `<p>${CARE_SHORT}</p>` : ''}<p>You pay software, AI subscriptions, API and messaging charges directly to the provider.</p>${btn(contact(s.id), s.id === 'care' ? 'Ask about support' : 'Request a quote')}${link('/prices.html', 'See all pricing')}</div></div></div>`, { petal: quoting })
+  <div class="card price-card"><h2>Price</h2><p class="offer-price">${p.main}</p>${p.unit ? `<p>${esc(p.unit)}</p>` : ''}${p.notes.map((n) => `<p>${esc(n)}${/€/.test(n) ? ', excluding VAT' : ''}</p>`).join('')}${p.proposed ? '<p class="proposed">Proposed, not approved</p>' : ''}${s.channels ? `<p>${CHANNEL_SHORT}</p>` : ''}${s.automation ? `<p>${CARE_SHORT}</p>` : ''}<p>You pay software, AI subscriptions, API and messaging charges directly to the provider.</p>${s.channels ? `<p>${CHANNEL_COSTS}</p>` : ''}${btn(contact(s.id), s.id === 'care' ? 'Ask about support' : 'Request a quote')}${link('/prices.html', 'See all pricing')}</div></div></div>`, { petal: quoting })
     + (related.length ? section(head('Related services', 'You may also want to look at') + serviceRows(related, review), { petal: !quoting }) : '')
     + section(`<p class="more-links">${link('/trust.html#approvals', 'How approval works')} ${link('/how-it-works.html', 'How we set it up')} ${link('/services.html', 'All services')}</p>`, { petal: quoting });
 };
@@ -120,22 +120,28 @@ const pricesPage = ({ review }) => {
   return pageHero('Fees and ways to start', 'Pricing', 'Each setup has a one-off fee. Ongoing help is optional and priced separately. Ask about any service directly, with no call, audit or pilot needed first.', `<div class="btn-row">${btn(contact('unsure'), 'Tell us about a task', 'outline')}</div>
   <nav class="jump" aria-labelledby="jump-label"><p id="jump-label">Jump to</p><ul>${JUMPS.map(([id, label]) => `<li><a class="text-link" href="#${id}">${label}</a></li>`).join('')}</ul></nav>`)
   + section(`<div class="narrow"><h2>Test one workflow first</h2><p class="lead">A paid pilot is a limited test of one workflow. We agree a starting figure and a measure of success, then compare the two.</p>${fee ? `<p><strong>${formatFee(pilot.fee)}, one-off, excluding VAT.</strong> If you go ahead with the matching full setup within 30 days, the full ${formatFee(pilot.fee)} comes off its price. Your written pilot terms confirm when the 30 days start.${pilot.approved ? '' : ' <span class="proposed">Proposed, not approved</span>'}</p>` : ''}<p>${btn(contact('pilot'), 'Ask about a pilot')}</p></div>`, { petal: true, id: 'pilot' })
-  + section(`<h2 class="list-title">One-off setup fees</h2><p class="list-note"><strong>All prices exclude VAT.</strong> ${TIMING}</p>${feeRows(inGroup('core'), review)}
+  + section(`<h2 class="list-title">One-off setup fees</h2><p class="list-note"><strong>All prices exclude VAT.</strong> ${TIMING}</p>
+  <div class="care-box channel-box" id="channels"><h3>Four communication channels included</h3><p>Email, website enquiry forms, WhatsApp Business and SMS are included in the setup fee for Enquiry &amp; Inbox Management and Quote Preparation &amp; Follow-Up. Use one, several or all four without additional setup charges based on the number of channels.</p>${channelRow}<p class="small">${CHANNEL_COSTS}</p></div>${feeRows(inGroup('core'), review)}
   <h2 class="list-title" id="specialist-extra">Specialist extra, one-off</h2><p class="list-note">Added to Enquiry &amp; Inbox Management, which you need first.</p>${feeRows(inGroup('extra'), review)}
   <h2 class="list-title" id="training">Training, one-off</h2>${feeRows([byId.workshop], review)}
   <h2 class="list-title" id="monthly-care">Optional monthly care</h2><p class="care-box">${CARE_FULL}</p>${feeRows([byId.care], review)}
-  <p class="list-note">Care is ${careFee('quotes', review)} for quoting on its own and ${careFee('inbox-quotes', review)} for inbox management with quoting. For other live workflows, we agree the scope in writing. All prices exclude VAT.</p>
+  <p class="list-note">Care is ${careFee('quotes', review)} for quoting on its own and ${careFee('inbox-quotes', review)} for inbox management with quoting. For other live workflows, we agree the scope in writing. All prices exclude VAT. You don’t need monthly care to keep using email, website forms, WhatsApp Business or SMS.</p>
   <div class="includes"><strong>Every setup includes</strong><span>✓ Accounts you own</span><span>✓ Staff approval</span><span>✓ Testing and training</span><span>✓ Written handover</span></div>`, { id: 'fees' })
   + section(head('Quoting', 'Two ways to buy quoting') + quoteOptions(review), { petal: true, id: 'quoting' })
   + section(head('Suggested setups', 'Common combinations', 'You can buy any of our six core services on its own, whatever your industry. Missed Calls & Customer Support is available only with Enquiry & Inbox Management.') + `<h3 class="list-title">Firms that send a lot of quotes</h3>${setupRows(QUOTE_SETUPS, review)}<h3 class="list-title">Accounting and bookkeeping practices</h3>${setupRows(DOCUMENT_SETUPS, review)}<p class="center-btn">${btn('/services.html', 'See individual services', 'outline')}</p>`, { id: 'setups' })
   + section(head('Questions', 'Good questions, straight answers') + faq([
     ['Is there a monthly payment?', `No, not unless you choose one. ${CARE_SHORT}`],
-    ['Can I buy quoting on its own?', 'Yes. Quote Preparation & Follow-Up works with one inbox or one web form. You don’t need inbox management, an AI workspace or monthly care.'],
-    ['What else will I pay for?', 'Your own software, AI subscriptions, and any API or messaging charges. You pay those providers directly.'],
+    ['Can I buy quoting on its own?', 'Yes. You don’t need inbox management, an AI workspace or monthly care.'],
+    ['Which communication channels do you support?', 'We support email, website enquiry forms, WhatsApp Business and SMS for enquiry management and quotation workflows.'],
+    ['Do I pay extra to connect more channels?', 'No. All four supported channels are included in the relevant setup fee. You can use one, several or all four. Third-party software and messaging charges may still apply.'],
+    ['Can I use WhatsApp and SMS for quoting without purchasing inbox management?', 'Yes. Quote Preparation &amp; Follow-Up can capture quotation requests from email, website forms, WhatsApp Business and SMS independently of our general inbox management service.'],
+    ['Can I keep my existing business phone number?', 'Where possible, yes. It depends on your current provider, number and account setup. In some cases, a dedicated business messaging number may be required. We check this with you before work begins.'],
+    ['Can customers reply directly to text messages?', 'Yes, where two-way SMS is configured. Customer replies can be captured, organised and assigned to your team for follow-up.'],
+    ['What else will I pay for?', 'Your own software, AI subscriptions, and any API, messaging or phone number charges. You pay those providers directly.'],
     ['What will I get in writing?', 'The scope, timing, one-off fee, any optional care and the third-party costs, before work starts.'],
     ['What if I need something outside the scope?', 'We quote for it separately, and you decide before any work starts.'],
     ['Do I have to start with a call, pilot or audit?', 'No. You can ask about any service directly.'],
-    ['Will AI send things without me checking?', `No. Your team reviews and sends every AI-drafted message. ${AUTO} Neither is written by AI.`],
+    ['Will AI send messages without my approval?', 'No. Your team reviews and approves AI-drafted replies, quotations and follow-ups before they are sent. Pre-approved acknowledgements and missed-call text messages can be sent automatically when configured. They use fixed wording and aren’t written by AI.'],
     ['Can software I already have do this?', 'Sometimes. We check first, and if it can, we’ll tell you.'],
   ]), { petal: true, id: 'faqs' })
   + section(cta('Want a price for your business?', 'Tell us about the task and the tools you use. We’ll tell you which service fits and what it won’t do.', btn(contact('unsure'), 'Request a quote') + `<a class="text-link" href="${CALL}">Request a free call</a>`));
@@ -157,7 +163,7 @@ const trustPage = () => pageHero('Trust & data protection', 'How we look after y
 <h2 id="access">Access</h2>
 <ul><li>We agree which accounts and folders we need before we start, and ask only for what the work requires.</li><li>You control that access, and can remove it when the work ends.</li></ul>
 <h2 id="data">How data is used</h2>
-<ul><li>We agree how data will be handled, in writing, before any personal data is processed.</li><li>Data is used only for the workflow you’ve agreed.</li><li>Sensitive content isn’t used with AI unless you’ve explicitly authorised it.</li><li>Please don’t send client documents or sensitive details through this website.</li></ul>
+<ul><li>We agree how data will be handled, in writing, before any personal data is processed.</li><li>Data is used only for the workflow you’ve agreed.</li><li>Sensitive content isn’t used with AI unless you’ve explicitly authorised it.</li><li>Please don’t send client documents or sensitive details through this website.</li><li>SMS and WhatsApp aren’t suitable for financial records, identity documents or confidential details. Use a secure channel for those.</li></ul>
 <p>For enquiries made through this website, see our <a href="/privacy.html">privacy policy</a>.</p>
 <h2 id="tools">Other companies’ tools</h2>
 <ul><li>A workflow may use AI, automation or messaging tools from other companies. We tell you which ones before you agree to the work.</li><li>You hold those accounts and pay those providers directly. See <a href="/prices.html">pricing</a>.</li><li>Each provider has its own terms on where and how it handles data. We go through the ones that matter with you, as they differ.</li></ul>
@@ -229,6 +235,7 @@ const contactPage = ({ preview }) => `<div class="hero"><section class="containe
       <label class="field">Industry<select name="industry" aria-describedby="full-industry">${option('', 'Choose one')}${option('Signs, print, windows, doors or fire and security', 'Print, signage, windows, doors & security', 'quotes', 'Print, signs, doors & security')}${option('Accounting or bookkeeping', '', 'accounting')}${['Construction or trades', 'Professional services', 'Retail or hospitality', 'Manufacturing or distribution', 'Health or care', 'Other', 'Unsure'].map((o) => option(o)).join('')}</select></label>
       <p class="full-choice" id="full-industry" hidden></p>
     <div class="form-stack" data-task-only>
+      <fieldset class="contact-ways" aria-describedby="ways-help"><legend>How do customers currently contact you?</legend><p id="ways-help">Select all that apply.</p><div>${['Email', 'Website enquiry form', 'WhatsApp', 'SMS (text messages)', 'Phone calls', 'Other'].map((w) => `<label class="choice"><input type="checkbox" name="customer_contact_methods" value="${w}"><span>${w}</span></label>`).join('')}</div></fieldset>
       <label class="field">Tools you use now<input type="text" name="tools" placeholder="For example, Outlook and Excel"></label>
       <label class="field">How often does it come up?<select name="monthly_workload">${option('', 'Choose one')}${['Up to 20 times a month', '21 to 100 times a month', '101 to 500 times a month', 'More than 500 times a month', 'Unsure'].map((o) => option(o)).join('')}</select></label>
     </div></fieldset>
@@ -243,11 +250,11 @@ const contactPage = ({ preview }) => `<div class="hero"><section class="containe
 const DESC = {
   audit: 'A review of up to three business processes, with delays identified and improvements ranked in a practical 90-day plan. For Irish SMEs.',
   workspace: 'One AI platform set up in your own account, with your approved information, safe-use guidance and up to ten starter templates. For Irish SMEs.',
-  enquiries: 'Enquiries sorted, assigned and given a draft reply your team approves. Covers up to three channels and one inbox. For Irish SMEs.',
+  enquiries: 'Enquiries from email, website forms, WhatsApp Business and SMS, sorted, assigned and given a draft reply your team approves. For Irish SMEs.',
   documents: 'Details read from recurring documents, with gaps, mismatches and duplicates flagged for staff to review. For Irish SMEs.',
   brief: 'A one-page weekly summary from up to three sources, with meeting actions added only after the meeting owner approves.',
-  quotes: 'Quotes drafted or imported, tracked and followed up on days 3, 7 and 14, with your team’s approval. Available on its own for Irish SMEs.',
-  'front-desk': 'An extra to Enquiry & Inbox Management. Voicemails become callback tasks and routine replies are drafted for approval.',
+  quotes: 'Quote requests from email, website forms, WhatsApp Business and SMS become draft quotes, tracked and followed up. Available on its own.',
+  'front-desk': 'An extra to Enquiry & Inbox Management. Voicemails become callback tasks, missed calls can get a pre-approved text, and routine replies are drafted.',
   workshop: 'A three-hour, hands-on AI workshop for staff on useful tasks, safe use and checking the results. For Irish businesses.',
   care: 'Optional monitoring, agreed fixes, a monthly review and a quarterly improvement for live workflows. Cancel with 30 days’ notice and keep your setup.',
 };
