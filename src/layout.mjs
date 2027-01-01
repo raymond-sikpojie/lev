@@ -1,4 +1,4 @@
-import { byId, priceView, services } from './services.mjs';
+import { byId, inGroup, priceView, services, setups, setupName, totalView, unapprovedAmounts } from './services.mjs';
 
 export const SITE = 'https://levinnovations.ie';
 export const EMAIL = 'hello@levinnovations.ie';
@@ -25,6 +25,8 @@ export const NAV = [
   ['/prices.html', 'Pricing'], ['/about.html', 'About'], ['/trust.html', 'Trust & data protection'],
 ];
 
+const FOOTER = { audit: 'Workflow audit', enquiries: 'Enquiries &amp; inbox', quotes: 'Quoting &amp; follow-up', documents: 'Document processing', workspace: 'AI workspace', brief: 'Weekly brief' };
+
 export const contact = (interest, extra = '') => `/contact.html?service=${interest}${extra}`;
 export const btn = (href, label, kind = 'primary') => `<a class="btn btn--${kind}" href="${href}">${label}</a>`;
 export const link = (href, label) => `<a class="text-link" href="${href}">${label} <span aria-hidden="true">→</span></a>`;
@@ -45,19 +47,33 @@ export const sample = (s, heading = 'h3') => `<div class="sample">
   <p class="status-chip">${esc(s.status)}</p>
 </div>`;
 
-export const priceTag = (s, review) => {
-  const p = priceView(s.price, review);
-  return `<span class="price-amt"><b>${p.main}</b>${p.unit ? `<span>${esc(p.unit)}</span>` : ''}${p.bundle ? `<span>${esc(p.bundle)}</span>` : ''}${p.proposed ? '<span class="proposed">Proposed, not approved</span>' : ''}</span>`;
-};
-export const serviceRows = (list, review, { prices = true } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${prices ? '' : ` id="${s.id}"`}><span class="price-name"><b>${esc(s.name)}</b><span>${esc(s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
+export const CARE_SHORT = 'Monthly care is optional and charged separately. You can run the setup yourself after handover.';
+export const CARE_FULL = '<strong>There is no mandatory monthly payment to Lev Innovations.</strong> Your one-off setup includes testing, training and a written handover. You own the setup and can run it yourself. If you would like us to monitor it, investigate issues and make ongoing improvements, you can choose monthly care. You can cancel care with 30 days’ notice and keep your setup. You pay any software, AI, API and messaging charges directly to the providers.';
+export const TIMING = 'Delivery times are estimates. They start on the agreed project start date, once the access and materials we need are available.';
+export const CALL_LABEL = 'Request a free call';
+
+const tag = (p) => `<span class="price-amt"><b>${p.main}</b>${[p.unit, ...p.notes].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}${p.proposed ? '<span class="proposed">Proposed, not approved</span>' : ''}</span>`;
+export const priceTag = (s, review) => tag(priceView(s.price, review));
+// A list of services where the whole row opens the service page
+export const serviceRows = (list, review, { prices = true, ids = false } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${ids ? ` id="${s.id}"` : ''}><span class="price-name"><b>${esc(s.name)}</b><span>${esc(s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
+
+// Rows with a price and their own action. The name opens the service page, the button opens the form.
+const askRow = (name, lines, price, href, label, about) => `<li class="price-row price-row--ask"><div class="price-name">${name}${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${tag(price)}<a class="btn btn--outline btn--small" href="${href}">${label}<span class="sr-only"> ${esc(about)}</span></a></li>`;
+const nameLink = (s) => `<a class="price-link" href="${s.path}">${esc(s.name)}</a>`;
+export const feeRows = (list, review) => `<ul class="price-list">${list.map((s) => askRow(nameLink(s), [esc(s.formal || s.short), s.timing && s.group === 'core' && `Estimated delivery: ${s.timing}`], priceView(s.price, review), contact(s.id), s.id === 'care' ? 'Ask about support' : 'Request a quote', s.id === 'care' ? '' : `for ${s.name}`)).join('')}</ul>`;
+// Suggested combinations: [customer need, service or setup id, industry]
+export const setupRows = (rows, review) => `<ul class="price-list">${rows.map(([need, id, industry]) => {
+  const ids = setups[id] || [id];
+  return askRow(`<b>${esc(need)}</b>`, [ids.map((i) => `<a class="text-link" href="${byId[i].path}">${esc(byId[i].name)}</a>`).join(' + ')], totalView(ids, review), contact(id, industry ? `&industry=${industry}` : ''), 'Request a quote', `for ${setupName(ids)}`);
+}).join('')}</ul><p class="list-note">Totals are one-off setup fees. They exclude VAT, monthly care and software charges. ${CARE_SHORT}</p>`;
 
 export function shell({ path, title, description, body, module, jsonld }, { base, review, preview }) {
   const canonical = SITE + (path === '/' ? '/' : path);
   const current = (href) => (href === path ? ' aria-current="page"' : (href === '/industries' && path.startsWith('/industries/')) || (href === '/services.html' && path.startsWith('/services/')) ? ' aria-current="true"' : '');
   const other = base ? path : `/public-view${path === '/' ? '' : path}`;
-  const banner = !preview ? '' : `<aside class="review-bar" aria-label="Preview notice">${base
-    ? `<strong>Preview of the public version.</strong> Unapproved fees are hidden. <a data-raw href="${other}">See the review version</a>`
-    : `<strong>Review version.</strong> Fees marked “proposed” aren’t approved and won’t be published. <a data-raw href="${other}">See the public version</a>`}</aside>`;
+  const banner = !preview ? '' : `<style>.review-bar{background:#FDE68A;color:#1F2D5C;padding:10px 24px;text-align:center;font-size:15px}.review-bar a{text-decoration:underline;color:#1F2D5C;font-weight:600}</style><aside class="review-bar" aria-label="Preview notice">${base
+    ? `<strong>Preview of the public version.</strong> This is what visitors would see. <a data-raw href="${other}">See the review version</a>`
+    : `<strong>Private preview.</strong> ${unapprovedAmounts().length ? 'Fees marked “proposed” aren’t approved and won’t be published.' : 'All fees shown are approved.'} <a data-raw href="${other}">See the public version</a>`}</aside>`;
   const html = `<!doctype html>
 <html lang="en-IE">
 <head>
@@ -113,8 +129,8 @@ ${body}
         <span class="contact">Dublin, Ireland · <a href="mailto:${EMAIL}">${EMAIL}</a></span>
       </div>
       <div class="footer-cols">
-        <div><span class="eyebrow">Services</span><a href="/services.html">All services</a>${['enquiries', 'documents', 'quotes', 'workshop'].map((i) => `<a href="${byId[i].path}">${esc({ enquiries: 'Enquiries & inbox', documents: 'Document processing', quotes: 'Quote follow-up', workshop: 'Staff training' }[i])}</a>`).join('')}<a href="/prices.html">Pricing</a></div>
-        <div><span class="eyebrow">Industries</span><a href="/industries/quote-follow-up">Signs, print, windows &amp; doors</a><a href="/industries/accounting-bookkeeping">Accounting &amp; bookkeeping</a><a href="/industries#other">Other businesses</a></div>
+        <div><span class="eyebrow">Services</span><a href="/services.html">All services</a>${inGroup('core').map((c) => `<a href="${c.path}">${FOOTER[c.id]}</a>`).join('')}<a href="/prices.html">Pricing</a></div>
+        <div><span class="eyebrow">Industries</span><a href="/industries/quote-follow-up">Signs, print, doors &amp; security</a><a href="/industries/accounting-bookkeeping">Accounting &amp; bookkeeping</a><a href="/industries#other">Other businesses</a></div>
         <div><span class="eyebrow">Company</span><a href="/how-it-works.html">How it works</a><a href="/trust.html">Trust &amp; data protection</a><a href="/about.html">About</a><a href="/contact.html">Get started</a></div>
       </div>
     </div>

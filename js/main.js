@@ -67,7 +67,7 @@ if (form) {
   // Pre-select the interest and industry from the link that brought the visitor here,
   // e.g. contact.html?service=enquiries. Older links keep working. Anything unknown is ignored.
   const params = new URLSearchParams(window.location.search);
-  const OLD = { accountancy: ['documents', 'accounting'], trades: ['quotes', 'quotes'] };
+  const OLD = { accountancy: ['documents', 'accounting'], trades: ['inbox-quotes', 'quotes'] };
   const asked = (params.get('service') || '').trim().toLowerCase();
   const [service, industry] = OLD[asked] || [asked, params.get('industry')];
   const preselect = (select, slug) => {
@@ -77,10 +77,36 @@ if (form) {
   preselect(form.elements.service, service);
   preselect(form.elements.industry, industry);
 
+  // The heading, button and fields follow the interest. Hidden answers stay in the form but aren't sent.
+  const KINDS = {
+    call: { title: 'Request a free call', intro: 'We’ll email you to agree a time.', done: 'We’ll email you within two working days to agree a time.' },
+    sample: { title: 'Request a free sample', intro: 'We only need your contact details. We’ll agree suitable sample material with you separately, so please don’t send documents. Your sample is ready within 3–5 working days of receiving that material. If we’re fully booked, we’ll offer you a later slot first.', done: 'We’ll email you within two working days to agree suitable sample material.' },
+  };
+  const serviceSelect = form.elements.service;
+  const successText = form.querySelector('[data-success-text]');
+  const defaults = { title: 'Send an enquiry', button: button.textContent, done: successText.textContent };
+  const kind = () => serviceSelect.selectedOptions[0]?.dataset.slug;
+  const followInterest = () => {
+    const k = KINDS[kind()];
+    form.querySelector('[data-form-heading]').textContent = k ? k.title : defaults.title;
+    button.textContent = k ? k.title : defaults.button;
+    successText.textContent = k ? `${k.done} Check your spam folder if you don’t hear from us.` : defaults.done;
+    const intro = form.querySelector('[data-form-intro]');
+    intro.hidden = !k;
+    intro.textContent = k ? k.intro : '';
+    form.querySelector('[data-care-note]').hidden = Boolean(k);
+    form.querySelectorAll('[data-task-only]').forEach((el) => {
+      el.hidden = kind() === 'sample';
+      el.querySelectorAll('input, select, textarea').forEach((f) => { f.disabled = el.hidden; });
+    });
+  };
+  serviceSelect.addEventListener('change', followInterest);
+  followInterest();
+
   // After a successful send, swap the form for a clear thank-you panel
   const success = form.querySelector('.form-success');
   const showSuccess = () => {
-    if (!success) { setStatus('Thanks, we’ve received your enquiry. We’ll reply within one working day.', 'success'); return; }
+    if (!success) { setStatus('Thanks, we’ve received your enquiry. We’ll reply within two working days.', 'success'); return; }
     form.classList.add('is-sent');
     success.hidden = false;
     success.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -90,6 +116,7 @@ if (form) {
   if (again) again.addEventListener('click', () => {
     form.classList.remove('is-sent');
     success.hidden = true;
+    followInterest();
     form.elements.name.focus();
   });
 
@@ -109,7 +136,7 @@ if (form) {
     // Check required fields before sending
     const invalid = Object.keys(MESSAGES).filter((name) => {
       const input = form.elements[name];
-      return input && (!input.value.trim() || !input.checkValidity());
+      return input && !input.disabled && (!input.value.trim() || !input.checkValidity());
     });
     if (invalid.length) {
       invalid.forEach((name) => setFieldError(name, MESSAGES[name]));
@@ -127,8 +154,8 @@ if (form) {
         headers: { Accept: 'application/json' },
       });
       if (res.ok) {
-        form.reset();
         showSuccess();
+        form.reset();
         return;
       }
       // Formspree explains what went wrong, sometimes per field

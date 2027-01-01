@@ -106,6 +106,7 @@ export function docLines(s) {
     line.status = 'Ready for review';
     if (l.id === 2) line.status = { none: 'Missing reference', draft: 'Missing reference', approved: 'On hold' }[s.request];
     if (l.id === 4 && s.duplicate !== 'keep') line.status = s.duplicate === 'open' ? 'Possible duplicate' : 'Left out as a duplicate';
+    if (l.id === 4 && s.duplicate === 'keep') line.status = 'Check totals';
     if (line.net + line.vat !== line.total) line.status = 'VAT doesn’t match';
     line.ok = line.status === 'Ready for review';
     return line;
@@ -114,6 +115,7 @@ export function docLines(s) {
 export const exportLines = (s) => docLines(s).filter((l) => !(l.id === 4 && s.duplicate === 'leave out'));
 export const openItems = (s) => [
   s.request !== 'approved' && 'the missing reference', s.duplicate === 'open' && 'the possible duplicate',
+  s.duplicate === 'keep' && 'the totals, as both similar lines are kept',
   LINES[4].net + s.vat !== LINES[4].total && 'the VAT figure'].filter(Boolean);
 export const exportTotal = (s) => exportLines(s).reduce((sum, l) => sum + l.total, 0);
 export const exportCsv = (s) => ['date,reference,item,net,vat,total,status', ...exportLines(s).map((l) => [l.date, l.ref, l.item, ...[l.net, l.vat, l.total].map((c) => (c / 100).toFixed(2)), `"${l.status}"`].join(','))].join('\n');

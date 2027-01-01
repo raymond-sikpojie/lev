@@ -1,8 +1,9 @@
 // The one place for services and fees. Every page reads from here.
+// The order below is the public order of the services.
 //
-// To publish a fee, set `approved: true` on that service's price.
-// Until then the public build shows `ask` instead, and the fee appears only in the review build.
-// `amount: null` means the fee is not decided, so no build shows a number.
+// A fee is public when its price has `approved: true`. Set it to false to hide that fee, and any
+// total that uses it, from the public site. The review build still shows it, marked as proposed.
+// `together` is the lower fee when the service is bought with one of the services in `needs`.
 
 export const services = [
   {
@@ -18,29 +19,10 @@ export const services = [
     ],
     staff: 'You choose the processes, give us an interview and decide which improvements to make.',
     limits: 'Covers up to three processes. Carrying out the plan is a separate piece of work.',
-    timing: 'About 5 business days',
-    price: { kind: 'setup', amount: '€950', approved: false, ask: 'Request a quote' },
+    timing: '5–7 working days',
+    price: { kind: 'setup', fee: 950, approved: true },
     action: 'Ask about an audit',
     sample: { title: 'Roadmap entry', rows: [['Process', 'Quote requests'], ['Delay', 'Waiting for missing sizes'], ['First fix', 'One checklist for every request']], status: 'Ranked first of three' },
-  },
-  {
-    id: 'workspace', path: '/services/ai-workspace-setup', group: 'core',
-    name: 'Business AI Workspace Setup',
-    short: 'One AI workspace in your own account, using your approved information.',
-    who: 'For teams where everyone uses AI differently, or nobody is sure what’s safe.',
-    receives: [
-      'One AI platform set up in an account your business owns',
-      'Your approved services, prices, answers and tone added for it to work from',
-      'Guidance on what staff can and can’t put into AI',
-      'Up to ten starter templates or workflows, and a walkthrough',
-    ],
-    staff: 'One named person approves the information and keeps it current. Staff check every draft before using it.',
-    limits: 'Covers one AI platform and up to ten templates or workflows. You pay for the AI subscription directly.',
-    timing: 'About 5 to 7 business days',
-    extras: ['workshop'],
-    price: { kind: 'setup', amount: '€1,850', approved: false, ask: 'Request a quote' },
-    action: 'Ask about a workspace',
-    sample: { title: 'Starter template', rows: [['Task', 'Reply to a price question'], ['Uses', 'Your approved price list'], ['Before sending', 'Staff check the facts and tone']], status: 'Approved for the team to use' },
   },
   {
     id: 'enquiries', path: '/services/enquiry-inbox-management', group: 'core',
@@ -54,12 +36,33 @@ export const services = [
       'A summary of who is still waiting, with complaints flagged to a person',
     ],
     staff: 'Your team reviews and sends every reply. A fixed acknowledgement can go out automatically, but only if you switch it on and approve the wording.',
-    limits: 'Covers up to three channels, one inbox and one tracker or CRM. It doesn’t include quote handling after a quote is sent. That’s the Quote Preparation & Follow-Up extra.',
-    timing: 'About 5 weeks, including 14 days alongside your normal replies',
-    extras: ['quotes', 'front-desk', 'care'],
-    price: { kind: 'setup', amount: '€2,600', approved: false, ask: 'Request a quote' },
+    limits: 'Covers up to three channels, one inbox and one tracker or CRM. Preparing and following up quotes is a separate service, which costs less when you buy the two together.',
+    timing: '5–6 weeks',
+    automation: true, related: ['quotes', 'front-desk', 'brief', 'care'],
+    price: { kind: 'setup', fee: 2600, approved: true },
     action: 'Discuss my enquiries',
     sample: { title: 'New enquiry: 12 office chairs', rows: [['Assigned to', 'Niamh'], ['Missing', 'Delivery address'], ['Draft reply', '“Thanks for getting in touch. Where should we deliver, and when do you need them?”']], status: 'Waiting for Niamh’s approval' },
+  },
+  {
+    id: 'quotes', path: '/services/quote-follow-up', group: 'core',
+    name: 'Quote Preparation & Follow-Up',
+    short: 'Quotes drafted or imported, tracked, and followed up with your approval.',
+    who: 'For businesses that send a lot of quotes and lose track of who replied. You can buy it on its own.',
+    receives: [
+      'Quote requests gathered from one inbox or one web form, and checked for missing details',
+      'Draft requests for anything that’s missing',
+      'Either standard quotes drafted from one approved price list and template, or quotes you’ve already sent imported from your software',
+      'Follow-up drafts for days 3, 7 and 14 after a quote is sent. They stop on a reply, an opt-out, a win or a loss',
+      'A recorded outcome for each quote and a weekly list of quiet ones',
+    ],
+    staff: 'Your team approves and sends every quote, request for details and follow-up. Bespoke estimates and items that aren’t on your price list go to a person. Quoting adds no automatic messages.',
+    limits: 'The price covers one route, drafting or importing. If you’d like both, we quote for the extra work separately. Before importing, we check that your software can share sent quotes. On its own, this service leaves the rest of your inbox alone, so general enquiries and follow-ups before a quote is sent aren’t included.',
+    timing: '3–4 weeks',
+    automation: true, related: ['enquiries', 'workspace', 'care'],
+    price: { kind: 'setup', fee: 2500, together: { fee: 1500, needs: ['enquiries'], text: 'when bought with Enquiry & Inbox Management' }, approved: true },
+    action: 'Ask about quoting only',
+    tool: ['/industries/quote-follow-up#quote-check', 'Check my quote follow-up'],
+    sample: { title: 'Quote Q-118, sent 3 days ago', rows: [['Customer', 'Harbour Lane Café'], ['Draft', '“Just checking you received our quote. Any questions?”'], ['Next draft', 'Day 7, if the first follow-up was sent and the quote is still open with no reply or opt-out']], status: 'Waiting for approval' },
   },
   {
     id: 'documents', path: '/services/document-processing', group: 'core',
@@ -74,12 +77,31 @@ export const services = [
     ],
     staff: 'Your team reviews the output, sends any request and makes financial entries themselves.',
     limits: 'Covers one document type, up to three formats and one review destination. If your software already captures routine bills and receipts well, keep using it.',
-    timing: 'About 3 to 4 weeks',
-    extras: ['care'],
-    price: { kind: 'setup', amount: '€2,800', approved: false, ask: 'Request a quote' },
+    timing: '3–5 weeks',
+    automation: true, related: ['workspace', 'brief', 'care'],
+    price: { kind: 'setup', fee: 2800, approved: true },
     action: 'Discuss a document workflow',
     tool: ['/industries/accounting-bookkeeping#demo', 'Try the document demo'],
     sample: { title: 'Monthly sales statement', rows: [['Field', 'VAT'], ['Read as', '€76.30'], ['Check', 'Net plus VAT doesn’t match the total']], status: 'Flagged for review' },
+  },
+  {
+    id: 'workspace', path: '/services/ai-workspace-setup', group: 'core',
+    name: 'Business AI Workspace Setup',
+    short: 'One AI workspace in your own account, using your approved information.',
+    who: 'For teams where everyone uses AI differently, or nobody is sure what’s safe.',
+    receives: [
+      'One AI platform set up in an account your business owns',
+      'Your approved services, prices, answers and tone added for it to work from',
+      'Guidance on what staff can and can’t put into AI',
+      'Up to ten starter templates or workflows, and a walkthrough',
+    ],
+    staff: 'One named person approves the information and keeps it current. Staff check every draft before using it.',
+    limits: 'Covers one AI platform and up to ten templates or workflows. You pay for the AI subscription directly.',
+    timing: '7–10 working days',
+    related: ['workshop', 'quotes', 'documents'],
+    price: { kind: 'setup', fee: 1850, approved: true },
+    action: 'Ask about a workspace',
+    sample: { title: 'Starter template', rows: [['Task', 'Reply to a price question'], ['Uses', 'Your approved price list'], ['Before sending', 'Staff check the facts and tone']], status: 'Approved for the team to use' },
   },
   {
     id: 'brief', path: '/services/weekly-operations-brief', group: 'core',
@@ -93,30 +115,11 @@ export const services = [
     ],
     staff: 'The meeting owner approves actions before they reach the task list.',
     limits: 'Covers up to three sources, one meeting platform and one task list. It reads your finance and CRM systems but doesn’t write to them.',
-    timing: 'About 3 weeks',
-    extras: ['care'],
-    price: { kind: 'setup', amount: '€1,750', bundle: '€1,250 when bought with Enquiry & Inbox Management or Document Processing', approved: false, ask: 'Request a quote' },
+    timing: '3–4 weeks',
+    automation: true, related: ['enquiries', 'documents', 'care'],
+    price: { kind: 'setup', fee: 1750, together: { fee: 1250, needs: ['enquiries', 'documents'], text: 'when bought with Enquiry & Inbox Management or Document Processing & Data Extraction' }, approved: true },
     action: 'Ask about a weekly brief',
     sample: { title: 'Action from Tuesday’s meeting', rows: [['Action', 'Confirm the supplier’s lead time'], ['Proposed owner', 'Niamh'], ['Proposed due date', 'Friday']], status: 'Waiting for the meeting owner’s approval' },
-  },
-  {
-    id: 'quotes', path: '/services/quote-follow-up', group: 'extra', requires: 'enquiries',
-    name: 'Quote Preparation & Follow-Up',
-    short: 'Standard quotes drafted or sent quotes imported, with follow-ups ready to approve.',
-    who: 'For businesses that send a lot of quotes and lose track of who replied.',
-    receives: [
-      'Either standard quotes drafted from your approved price list, or quotes you’ve already sent imported from your software',
-      'Follow-up drafts for days 3, 7 and 14 after a quote is sent',
-      'Follow-ups that stop when the customer replies, opts out or the quote is closed',
-      'A weekly list of quiet quotes and a won or lost status for each',
-    ],
-    staff: 'Your team approves and sends every quote and follow-up. Bespoke estimates go to a person.',
-    limits: 'You choose one route, drafting or importing, when we agree the scope. Your quoting software stays in place. We check that it can share sent quotes before you commit.',
-    extras: ['care'],
-    price: { kind: 'extra', amount: null, approved: false, ask: 'Request a quote' },
-    action: 'Discuss my follow-up process',
-    tool: ['/industries/quote-follow-up#quote-check', 'Check my quote follow-up'],
-    sample: { title: 'Quote Q-118, sent 3 days ago', rows: [['Customer', 'Harbour Lane Café'], ['Draft', '“Just checking you received our quote. Any questions?”'], ['Next draft', 'Day 7, if there’s no reply']], status: 'Waiting for approval' },
   },
   {
     id: 'front-desk', path: '/services/missed-calls-customer-support', group: 'extra', requires: 'enquiries',
@@ -131,8 +134,8 @@ export const services = [
     ],
     staff: 'Your team makes the callbacks and sends the replies. A manager handles complaints and billing disputes.',
     limits: 'AI doesn’t answer your calls. It shares the three-channel limit with Enquiry & Inbox Management. You pay messaging charges directly.',
-    extras: ['care'],
-    price: { kind: 'extra', amount: '€950–€1,250', approved: false, ask: 'Request a quote' },
+    automation: true, related: ['enquiries', 'care'],
+    price: { kind: 'extra', fee: [950, 1250], note: 'The exact fee is agreed before work starts.', approved: true },
     action: 'Discuss missed calls',
     sample: { title: 'Voicemail, 11:40', rows: [['Caller asked', 'When will my order arrive?'], ['Callback for', 'Niamh'], ['Due', 'Today, 4 pm']], status: 'Callback task ready' },
   },
@@ -149,49 +152,74 @@ export const services = [
     ],
     staff: 'You choose suitable example tasks and leave out sensitive information.',
     limits: 'One session. We agree the group size and any travel cost before you book.',
-    pairs: ['workspace'],
-    price: { kind: 'setup', amount: '€1,250', bundle: '€950 when bought with Business AI Workspace Setup', approved: false, ask: 'Request a quote' },
+    related: ['workspace'],
+    price: { kind: 'setup', fee: 1250, together: { fee: 950, needs: ['workspace'], text: 'when bought with Business AI Workspace Setup' }, approved: true },
     action: 'Ask about training',
     sample: { title: 'Workshop exercise', rows: [['Task', 'Check an AI-drafted reply'], ['Find', 'One wrong price and one guess'], ['Then', 'Correct it from the approved list']], status: 'Checked by a person' },
   },
   {
     id: 'care', path: '/services/monitoring-support', group: 'support',
-    name: 'Automation Monitoring & Support',
-    short: 'Optional monthly help to keep a live workflow running well.',
-    who: 'For clients with a live inbox, document or weekly brief workflow, and any extras attached to it.',
+    name: 'Optional monthly care', formal: 'Automation Monitoring & Support',
+    short: 'Automation monitoring and support, if you’d like us to look after a live workflow.',
+    who: 'For clients with a live inbox, quoting, document or weekly brief workflow. It’s separate from every setup fee.',
     receives: [
       'Monitoring, with alerts when something stops working',
-      'Fixes when a connected tool changes',
+      'Agreed fixes, for example when a connected tool changes',
       'A monthly review of results against your starting figures',
       'One improvement each quarter',
     ],
     staff: 'Your team keeps approving drafts as normal, and tells us when something looks wrong.',
-    limits: 'We respond by the next business day, during business hours. It isn’t a round-the-clock service. New channels, documents or tools are quoted separately.',
-    timing: 'Rolling monthly, with 30 days’ notice',
-    pairs: ['enquiries', 'documents', 'brief'],
-    price: { kind: 'monthly', amount: '€300–€450', approved: false, ask: 'Ask about pricing' },
+    limits: 'If something goes wrong, we respond by the next business day, during business hours. It isn’t a round-the-clock service, and we don’t promise a fixed time to solve a problem. New channels, documents or tools are quoted separately.',
+    timing: 'Rolling monthly. You can cancel with 30 days’ notice and keep your setup',
+    related: ['enquiries', 'quotes', 'documents', 'brief'],
+    price: { kind: 'monthly', fee: [300, 450], approved: true },
     action: 'Ask about support',
     sample: { title: 'Alert: enquiry inbox', rows: [['Problem', 'The mailbox connection expired'], ['Meanwhile', 'Staff reply from the inbox as usual'], ['Next step', 'Reconnect and recheck']], status: 'Being fixed' },
   },
 ];
 
-// The paid pilot fee and its credit terms are also unapproved.
-export const pilot = { amount: '€500–€750', approved: false };
+const fee = (n) => `€${n.toLocaleString('en-IE')}`;
+export const formatFee = (f) => (Array.isArray(f) ? f.map(fee).join('–') : fee(f));
+
+export const pilot = { fee: 650, approved: true };
+// Monthly care for the two quoting options. The range for other workflows is on the care service.
+export const careFor = { quotes: 300, 'inbox-quotes': 450 };
 
 export const byId = Object.fromEntries(services.map((s) => [s.id, s]));
 export const inGroup = (group) => services.filter((s) => s.group === group);
 
-const UNIT = { setup: 'one-off, excluding VAT', extra: 'extra, one-off, excluding VAT', monthly: 'a month, excluding VAT' };
+// Setups made of several services. Totals are worked out from the fees above.
+export const setups = {
+  'inbox-quotes': ['enquiries', 'quotes'],
+  'workspace-inbox-quotes': ['workspace', 'enquiries', 'quotes'],
+  'workspace-documents': ['workspace', 'documents'],
+};
+export const setupName = (ids) => ids.map((i) => byId[i].name).join(' + ');
+export const setupTotal = (ids) => ids.reduce((sum, i) => {
+  const { fee: full, together } = byId[i].price;
+  return sum + (together?.needs.some((n) => ids.includes(n)) ? together.fee : full);
+}, 0);
 
-export const showsFee = (price, review) => Boolean(price.amount) && (price.approved || review);
+export const showsFee = (price, review) => Boolean(price.approved || review);
 
-// What a visitor sees for a price: { main, unit, bundle, proposed }
+const UNIT = { setup: 'one-off, excluding VAT', extra: 'extra, one-off, excluding VAT', monthly: 'a month, excluding VAT. Optional' };
+const ASK = 'Price on request';
+
+// What a visitor sees for a price: { main, unit, notes, proposed }
 export function priceView(price, review) {
-  if (!showsFee(price, review)) return { main: price.ask, unit: price.kind === 'extra' ? 'Extra to Enquiry & Inbox Management' : '', bundle: '', proposed: false };
-  return { main: price.amount, unit: UNIT[price.kind], bundle: price.bundle || '', proposed: !price.approved };
+  if (!showsFee(price, review)) return { main: ASK, unit: '', notes: [], proposed: false };
+  const notes = [price.together && `${formatFee(price.together.fee)} ${price.together.text}`, price.note].filter(Boolean);
+  return { main: formatFee(price.fee), unit: UNIT[price.kind], notes, proposed: !price.approved };
+}
+// A total is only as public as the fees it's made of.
+export function totalView(ids, review) {
+  const approved = ids.every((i) => byId[i].price.approved);
+  return priceView({ kind: 'setup', fee: setupTotal(ids), approved }, review);
 }
 
-// Every unapproved amount, used by the build to stop one reaching the public site.
-export const unapprovedAmounts = () => [...services.map((s) => s.price), pilot]
-  .filter((p) => !p.approved)
-  .flatMap((p) => `${p.amount || ''} ${p.bundle || ''}`.match(/€[\d,]+/g) || []);
+// Unapproved amounts that no approved price also uses. The build stops if one reaches the public site.
+export function unapprovedAmounts(list = [...services.map((s) => s.price), pilot, ...Object.values(setups).map((ids) => ({ fee: setupTotal(ids), approved: ids.every((i) => byId[i].price.approved) }))]) {
+  const amounts = (approved) => list.filter((p) => Boolean(p.approved) === approved).flatMap((p) => [p.fee, p.together?.fee ?? []].flat(2)).map(fee);
+  const open = new Set(amounts(true));
+  return amounts(false).filter((a) => !open.has(a));
+}

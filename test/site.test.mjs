@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { services, unapprovedAmounts } from '../src/services.mjs';
+import { byId, careFor, inGroup, pilot, priceView, services, setups, setupTotal, totalView, unapprovedAmounts } from '../src/services.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const env = { ...process.env, VERCEL_ENV: '' };
@@ -41,20 +41,66 @@ test('titles and descriptions are unique, one h1, no skipped headings', () => {
   }
 });
 test('retired and internal wording is gone', () => {
-  const old = /Starter|Growth|Most popular|Core [1-5]\b|plug-in|Company Brain|Triage Desk|Quote Pack|Front-Desk|Care Plan|Leak Snapshot|office hours|onboarding|founding|30-minute|week back|audit fee/i;
+  const old = /Starter|Growth|Most popular|Core [1-5]\b|plug-in|Company Brain|Triage Desk|Quote Pack|Front-Desk|Care Plan|Leak Snapshot|office hours|onboarding|founding|30-minute|week back|audit fee|Book a free|48-hour|one working day|biggest time drain|proposed, not|Five ways|specialist extras/i;
   for (const [file, html] of pub) {
     const text = html.replace(/starter template/gi, '').replaceAll('front-desk', ''); // the slug stays so older links work
     assert.ok(!old.test(text), `${file}: ${text.match(old)}`);
   }
 });
-test('review version: shows every proposed fee, is labelled and is not indexed', () => {
+const page = (f, list = pub) => list.find(([n]) => n === f)[1];
+const CORE = ['audit', 'enquiries', 'quotes', 'documents', 'workspace', 'brief'];
+
+test('six core services in the public order, everywhere they are listed', () => {
+  assert.deepEqual(inGroup('core').map((s) => s.id), CORE);
+  const links = (html) => [...html.matchAll(/href="(\/services\/[\w-]+)"/g)].map((m) => m[1]);
+  const paths = CORE.map((i) => byId[i].path);
+  const inOrder = (html, name) => assert.deepEqual(links(html).filter((l) => paths.includes(l)), paths, name);
+  for (const [file, html] of pub) inOrder(html.slice(html.indexOf('<footer')), `${file} footer`);
+  inOrder(page('index.html').split('Six ways we can help')[1].split('</section>')[0], 'home');
+  inOrder(page('services.html').split('Core services')[1].split('</section>')[0], 'services');
+  inOrder(page('prices.html').split('id="fees"')[1].split('</section>')[0], 'pricing');
+  const group = page('contact.html').split('label="Core services"')[1].split('</optgroup>')[0];
+  assert.deepEqual([...group.matchAll(/data-slug="([\w-]+)"/g)].map((m) => m[1]), CORE);
+});
+test('fees, conditional fees and totals', () => {
+  const fees = Object.fromEntries(services.map((s) => [s.id, s.price.fee]));
+  assert.deepEqual(fees, { audit: 950, enquiries: 2600, quotes: 2500, documents: 2800, workspace: 1850, brief: 1750, 'front-desk': [950, 1250], workshop: 1250, care: [300, 450] });
+  assert.deepEqual([['quotes'], setups['inbox-quotes'], setups['workspace-inbox-quotes'], ['documents'], setups['workspace-documents']].map(setupTotal), [2500, 4100, 5950, 2800, 4650]);
+  assert.equal(setupTotal(['enquiries', 'brief']), 3850);
+  assert.equal(setupTotal(['documents', 'brief']), 4050);
+  assert.equal(setupTotal(['quotes', 'brief']), 4250, 'quoting does not reduce the weekly brief');
+  assert.equal(setupTotal(['workspace', 'workshop']), 2800);
+  assert.deepEqual([pilot.fee, careFor], [650, { quotes: 300, 'inbox-quotes': 450 }]);
+  const prices = page('prices.html');
+  for (const a of ['€950', '€2,600', '€2,500', '€2,800', '€1,850', '€1,750', '€1,500', '€1,250', '€950–€1,250', '€650', '€300–€450', '€4,100', '€5,950', '€4,650', '€0 a month', '€300 a month', '€450 a month']) assert.ok(prices.includes(a), a);
+  assert.match(prices, /no mandatory monthly payment/);
+  for (const [f, html] of pub) for (const m of html.matchAll(/€1,500(.{0,60})/g)) assert.match(m[1], /when bought with/, f);
+});
+test('approval control: an unapproved fee and its totals stay hidden', () => {
+  const hidden = { kind: 'setup', fee: 777, approved: false };
+  assert.ok(!priceView(hidden, false).main.includes('777'));
+  assert.ok(priceView(hidden, true).proposed);
+  assert.deepEqual(unapprovedAmounts([hidden, { fee: 888, approved: true }]), ['€777']);
+  byId.quotes.price.approved = false;
+  try {
+    assert.ok(!/€/.test(totalView(setups['inbox-quotes'], false).main));
+    assert.ok(unapprovedAmounts().includes('€4,100'));
+  } finally { byId.quotes.price.approved = true; }
+});
+test('optional care is explained wherever an automation is priced', () => {
+  for (const f of ['prices.html', 'services.html', 'trust.html', 'how-it-works.html', 'contact.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html', ...services.filter((s) => s.automation).map((s) => `${s.path.slice(1)}/index.html`)]) assert.match(page(f), /Monthly care is optional|no mandatory monthly payment/, f);
+});
+test('production files hold no preview parts; no link sits inside another', () => {
+  for (const [f, text] of [...pub, ...pubExtra, ['css', readFileSync(`${root}css/styles.css`, 'utf8')]]) assert.ok(!/review-bar|public-view|noindex, nofollow"(?![\s\S]*Page not found)|\[TEST/.test(text), f);
+  assert.ok(!existsSync(`${root}dist/public-view`));
+  for (const [f, html] of pub) for (const m of html.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)) assert.ok(!m[1].includes('<a '), f);
+  const map = pubExtra[0][1];
+  assert.equal(map.match(/<loc>/g).length, 20);
+});
+test('preview: labelled, not indexed, shows the same approved fees in both versions', () => {
   const all = build('--review');
   checkLinks(all);
-  const prices = all.find(([f]) => f === 'prices.html')[1];
-  for (const s of services) if (s.price.amount) assert.ok(prices.includes(s.price.amount), s.id);
-  for (const [f, html] of all) {
-    assert.match(html, /noindex/);
-    if (f.startsWith('public-view')) for (const a of unapprovedAmounts()) assert.ok(!new RegExp(`${a}(?![\\d,])`).test(html), `${a} in ${f}`);
-  }
+  for (const [f, html] of all) { assert.match(html, /noindex/); assert.match(html, /review-bar/, f); }
+  for (const f of ['prices.html', 'public-view/prices.html']) assert.ok(page(f, all).includes('€4,100'));
   build();
 });

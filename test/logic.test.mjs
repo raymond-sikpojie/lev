@@ -73,5 +73,9 @@ test('document example: wrong VAT stays flagged, keeping both does not match', (
   const s = L.docStep(L.docStart(), { type: 'vat', value: '70' });
   assert.ok(s.error); assert.ok(L.openItems(s).includes('the VAT figure'));
   assert.ok(L.docStep(s, { type: 'vat', value: '' }).error);
-  assert.notEqual(L.exportTotal(L.docStep(s, { type: 'duplicate', choice: 'keep' })), L.STATEMENT_TOTAL);
+  const kept = L.docStep(s, { type: 'duplicate', choice: 'keep' });
+  assert.equal(L.money(L.exportTotal(kept)), '2,681.40');
+  assert.equal(L.money(L.STATEMENT_TOTAL), '1,943.40');
+  assert.ok(L.openItems(kept).some((i) => i.includes('totals')));
+  assert.match(L.exportCsv(kept), /Check totals/);
 });

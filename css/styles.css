@@ -486,8 +486,6 @@ mark.todo { background: #FDE68A; color: #1F2D5C; border-radius: 4px; padding: 0 
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 30; background: var(--btn-bg); color: var(--btn-text); padding: 12px 18px; border-radius: 0 0 12px 12px; }
 .skip-link:focus { top: 0; color: var(--btn-text); }
 #main:focus { outline: none; }
-.review-bar { background: #FDE68A; color: #1F2D5C; padding: 10px 24px; text-align: center; font-size: 15px; }
-.review-bar a { text-decoration: underline; color: #1F2D5C; font-weight: 600; }
 .proposed { color: var(--accent-text); font-weight: 600; font-size: 14px; }
 .price-row .price-amt .proposed { color: var(--accent-text); }
 .section { scroll-margin-top: 0; }
@@ -638,3 +636,51 @@ table.data { width: 100%; border-collapse: collapse; font-size: 14px; margin-top
   html:not(.js) .nav-links { display: flex; flex-flow: row wrap; position: static; order: 3; width: 100%; box-shadow: none; }
   html:not(.js) .nav-toggle { display: none; }
 }
+
+/* Price rows with their own action */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ul.price-list { list-style: none; padding: 0; }
+.price-row--ask:hover { background: none; }
+.price-row--ask { position: relative; }
+.price-link { display: block; font-size: 19px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--teal); }
+.price-row--ask .price-name > span { display: block; font-size: 16px; color: var(--muted); }
+.btn--small { padding: 10px 18px; font-size: 15px; flex: none; }
+.section--petal .price-list { margin-top: 0; }
+.care-note { font-size: 15px; color: var(--muted); }
+.care-box { max-width: 960px; margin: 24px auto; background: var(--accent-soft); border-radius: 18px; padding: 22px 26px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0 20px; font-size: 16px; }
+.hero-visual { display: flex; flex-direction: column; min-height: 0; }
+.hero-visual .float-pill { position: relative; align-self: flex-start; margin: 20px 0 0 20px; }
+
+/* Two ways to buy quoting, side by side with their rows lined up */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; max-width: 1040px; margin: 0 auto; }
+.option { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: grid; grid-row: span 9; grid-template-rows: subgrid; row-gap: 14px; }
+.option dl { margin: 0; display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+.option dl div { border-top: 1px solid var(--line); padding-top: 10px; }
+.option dt { font-size: 15px; color: var(--muted); }
+.option dd { margin: 0; }
+.option .offer-price { margin: 0; }
+.option .offer-price small { display: block; font-size: 15px; font-weight: 400; color: var(--muted); }
+.option .btn { align-self: end; }
+.fit-note { max-width: 800px; margin: 0 auto 32px; text-align: center; font-size: 19px; }
+@media (max-width: 860px) {
+  .compare { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .option, .option dl { display: flex; flex-direction: column; }
+  .option .btn { align-self: stretch; }
+}
+@media (max-width: 720px) {
+  .price-row--ask { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .price-row--ask .price-amt { max-width: none; text-align: left; }
+  .fit-note { text-align: left; }
+  .hero-links, .hero-visual .float-pill { margin-left: 0; }
+}
+
+[data-task-only][hidden], .care-note[hidden] { display: none; }
+.form-intro { color: var(--muted); }
+.plain-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.care-box--top { margin-top: 0; margin-bottom: 40px; max-width: none; }
+.two-ways { max-width: 960px; margin: 0 auto; }
+.two-ways .offer-price { margin: 0; color: var(--accent-text); }
+.two-ways .btn { align-self: flex-start; margin-top: auto; }
+h3.list-title { font-size: 22px; }
+.detail-main h3 { margin-top: 12px; }

@@ -28,7 +28,7 @@ To look at it, run `python3 -m http.server -d dist 8000` and open http://localho
 
 ## Fees: public and review versions
 
-Each fee in `src/services.mjs` has `approved: false`. While that's so, the public site shows "Request a quote" or "Ask about pricing" and the fee appears only in the review version. Change it to `approved: true` to publish that fee. The public build stops with an error if an unapproved fee would appear on a page.
+Each price in `src/services.mjs` has an `approved` setting. All are `true` now, so every fee is public. Set one to `false` to hide that fee, and every total that uses it: the public site shows "Price on request" and the amount appears only in the review version. The public build stops with an error if an unapproved fee would appear on a page.
 
 On Vercel, preview deployments build the review version, with the public version at `/public-view`. Production always builds the public version.
 
