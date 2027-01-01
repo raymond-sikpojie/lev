@@ -1,5 +1,13 @@
 {
+  "framework": null,
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
   "redirects": [
-    { "source": "/packages.html", "destination": "/prices.html", "permanent": true }
+    { "source": "/packages.html", "destination": "/prices.html", "permanent": true },
+    { "source": "/trades.html", "destination": "/industries/quote-follow-up", "permanent": true },
+    { "source": "/accountants.html", "destination": "/industries/accounting-bookkeeping", "permanent": true },
+    { "source": "/services", "destination": "/services.html", "permanent": false },
+    { "source": "/pricing", "destination": "/prices.html", "permanent": false },
+    { "source": "/get-started", "destination": "/contact.html", "permanent": false }
   ]
 }

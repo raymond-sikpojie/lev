@@ -45,7 +45,7 @@ if (form) {
   const MESSAGES = {
     name: 'Please tell us your name.',
     email: 'Please enter a valid email address.',
-    time_drains: 'Please tell us a little about what you need help with.',
+    task: 'Please tell us a little about the task.',
   };
 
   const setStatus = (text, kind) => {
@@ -57,23 +57,85 @@ if (form) {
   const setFieldError = (name, message) => {
     const input = form.elements[name];
     const slot = form.querySelector(`[data-error-for="${name}"]`);
-    if (input) input.toggleAttribute('aria-invalid', Boolean(message));
+    if (input) { if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
     if (slot) slot.textContent = message || '';
   };
 
-  // Pre-select the service from the link that brought the visitor here,
-  // e.g. contact.html?service=enquiries. Anything unknown stays on "Not sure yet".
+  // The script shows its own messages, so switch off the browser's
+  form.noValidate = true;
+
+  // Pre-select the interest and industry from the link that brought the visitor here,
+  // e.g. contact.html?service=enquiries. Older links keep working. Anything unknown is ignored.
+  const params = new URLSearchParams(window.location.search);
+  const OLD = { accountancy: ['documents', 'accounting'], trades: ['inbox-quotes', 'quotes'] };
+  const asked = (params.get('service') || '').trim().toLowerCase();
+  const [service, industry] = OLD[asked] || [asked, params.get('industry')];
+  const preselect = (select, slug) => {
+    const match = slug && [...select.options].find((o) => o.dataset.slug === slug);
+    if (match) select.value = match.value;
+  };
+  preselect(form.elements.service, service);
+  preselect(form.elements.industry, industry);
+
+  // Phones use shorter labels. Where the closed dropdown doesn't show the full choice, it's written out below.
+  const narrow = window.matchMedia('(max-width: 600px)');
+  const ruler = document.createElement('canvas').getContext('2d');
+  const showFullChoice = (select) => {
+    const note = document.getElementById(`full-${select.name}`);
+    const o = select.selectedOptions[0];
+    const css = getComputedStyle(select);
+    ruler.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const room = select.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const shortened = o.dataset.slug !== 'unsure' && o.text !== o.value;
+    const show = Boolean(o.value) && (shortened || ruler.measureText(o.text).width > room);
+    note.hidden = !show;
+    note.textContent = show ? `You chose: ${o.value}` : '';
+  };
+  const fitLabels = () => ['service', 'industry'].forEach((name) => {
+    const select = form.elements[name];
+    [...select.options].forEach((o) => {
+      if (!o.dataset.narrow) return;
+      o.dataset.label ||= o.text;
+      o.text = narrow.matches ? o.dataset.narrow : o.dataset.label;
+    });
+    showFullChoice(select);
+  });
+  ['service', 'industry'].forEach((name) => form.elements[name].addEventListener('change', (e) => showFullChoice(e.target)));
+  form.addEventListener('reset', () => setTimeout(fitLabels));
+  window.addEventListener('resize', fitLabels);
+  document.fonts?.ready.then(fitLabels);
+  fitLabels();
+
+  // The heading, button and fields follow the interest. Hidden answers stay in the form but aren't sent.
+  const KINDS = {
+    call: { title: 'Request a free call', intro: 'We’ll email you to agree a time.', done: 'We’ll email you within two working days to agree a time.' },
+    sample: { title: 'Request a free sample', intro: 'We only need your contact details. We’ll agree suitable sample material with you separately, so please don’t send documents. Your sample is ready within 3–5 working days of receiving that material. If we’re fully booked, we’ll offer you a later slot first.', done: 'We’ll email you within two working days to agree suitable sample material.' },
+  };
   const serviceSelect = form.elements.service;
-  const chosen = (new URLSearchParams(window.location.search).get('service') || '').trim().toLowerCase();
-  if (serviceSelect && chosen) {
-    const match = [...serviceSelect.options].find((o) => o.dataset.slug === chosen);
-    if (match) serviceSelect.value = match.value;
-  }
+  const successText = form.querySelector('[data-success-text]');
+  const defaults = { title: 'Send an enquiry', button: button.textContent, done: successText.textContent };
+  const kind = () => serviceSelect.selectedOptions[0]?.dataset.slug;
+  const followInterest = () => {
+    const k = KINDS[kind()];
+    form.querySelector('[data-form-heading]').textContent = k ? k.title : defaults.title;
+    button.textContent = k ? k.title : defaults.button;
+    successText.textContent = k ? `${k.done} Check your spam folder if you don’t hear from us.` : defaults.done;
+    const intro = form.querySelector('[data-form-intro]');
+    intro.hidden = !k;
+    intro.textContent = k ? k.intro : '';
+    form.querySelector('[data-care-note]').hidden = Boolean(k);
+    form.querySelectorAll('[data-task-only]').forEach((el) => {
+      el.hidden = kind() === 'sample';
+      el.querySelectorAll('input, select, textarea').forEach((f) => { f.disabled = el.hidden; });
+    });
+  };
+  serviceSelect.addEventListener('change', followInterest);
+  followInterest();
 
   // After a successful send, swap the form for a clear thank-you panel
   const success = form.querySelector('.form-success');
   const showSuccess = () => {
-    if (!success) { setStatus('Thanks! We will be in touch within one working day to book your call.', 'success'); return; }
+    if (!success) { setStatus('Thanks, we’ve received your enquiry. We’ll reply within two working days.', 'success'); return; }
     form.classList.add('is-sent');
     success.hidden = false;
     success.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -83,6 +145,7 @@ if (form) {
   if (again) again.addEventListener('click', () => {
     form.classList.remove('is-sent');
     success.hidden = true;
+    followInterest();
     form.elements.name.focus();
   });
 
@@ -94,6 +157,14 @@ if (form) {
     if (input) input.addEventListener('input', () => { if (input.checkValidity()) setFieldError(name, ''); });
   });
 
+  // Several ticked boxes go as one line of text, so every choice shows in the notification email
+  const enquiry = () => {
+    const data = new FormData(form);
+    const ways = data.getAll('customer_contact_methods');
+    if (ways.length) data.set('customer_contact_methods', ways.join(', '));
+    return data;
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearErrors();
@@ -102,7 +173,7 @@ if (form) {
     // Check required fields before sending
     const invalid = Object.keys(MESSAGES).filter((name) => {
       const input = form.elements[name];
-      return input && (!input.value.trim() || !input.checkValidity());
+      return input && !input.disabled && (!input.value.trim() || !input.checkValidity());
     });
     if (invalid.length) {
       invalid.forEach((name) => setFieldError(name, MESSAGES[name]));
@@ -116,12 +187,12 @@ if (form) {
     try {
       const res = await fetch(form.action, {
         method: 'POST',
-        body: new FormData(form),
+        body: enquiry(),
         headers: { Accept: 'application/json' },
       });
       if (res.ok) {
-        form.reset();
         showSuccess();
+        form.reset();
         return;
       }
       // Formspree explains what went wrong, sometimes per field
@@ -133,10 +204,10 @@ if (form) {
         form.elements[fieldErrors[0].field].focus();
         setStatus('Please check the highlighted fields.', 'error');
       } else {
-        setStatus(errors[0]?.message || 'Sorry, that did not send. Please try again in a moment.', 'error');
+        setStatus(errors[0]?.message || 'Sorry, that didn’t send. Your answers are still here. Try again, or email hello@levinnovations.ie.', 'error');
       }
     } catch {
-      setStatus('Sorry, that did not send. Please check your connection and try again.', 'error');
+      setStatus('Sorry, that didn’t send. Your answers are still here. Check your connection and try again, or email hello@levinnovations.ie.', 'error');
     } finally {
       button.disabled = false;
       button.textContent = label;

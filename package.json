@@ -1,0 +1,10 @@
+{
+  "name": "lev-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:review": "node build.mjs --review",
+    "test": "node --test"
+  }
+}
