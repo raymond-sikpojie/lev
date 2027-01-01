@@ -28,7 +28,7 @@ export const NAV = [
   ['/prices.html', 'Pricing'], ['/about.html', 'About'], ['/trust.html', 'Trust & data protection'],
 ];
 
-const FOOTER = { audit: 'Workflow audit', enquiries: 'Enquiries &amp; inbox', quotes: 'Quoting &amp; follow-up', documents: 'Document processing', workspace: 'AI workspace', brief: 'Weekly brief' };
+const FOOTER = { audit: 'Workflow audit', enquiries: 'Enquiry management', quotes: 'Quoting &amp; follow-up', documents: 'Document processing', workspace: 'AI workspace', brief: 'Weekly brief' };
 
 export const contact = (interest, extra = '') => `/contact.html?service=${interest}${extra}`;
 export const btn = (href, label, kind = 'primary') => `<a class="btn btn--${kind}" href="${href}">${label}</a>`;
@@ -55,14 +55,15 @@ export const CARE_FULL = '<strong>There is no mandatory monthly payment to Lev I
 export const TIMING = 'Delivery times are estimates. They start on the agreed project start date, once the access and materials we need are available.';
 const CHANNEL_ICONS = [icons.mail, icons.form, icons.chat, icons.sms];
 export const channelRow = `<ul class="channels" aria-label="Supported communication channels">${CHANNELS.map((c, i) => `<li>${CHANNEL_ICONS[i]}${c}</li>`).join('')}</ul>`;
-export const CHANNEL_COSTS = 'WhatsApp Business and SMS require compatible accounts and supported messaging providers. Third-party subscriptions, messaging fees and telephone number charges may apply. We confirm any expected costs with you before work begins.';
+export const CHANNEL_COSTS = 'WhatsApp Business and SMS depend on suitable accounts, provider support and technical checks. We don’t promise incoming texts or text replies until they’ve been tested with your setup. If they aren’t available, we can use WhatsApp Business or a callback form instead. Third-party subscriptions, messaging fees and telephone number charges may apply. We confirm any expected costs with you before work begins.';
+export const SMS_NOTE = 'SMS depends on your number and provider. We check what’s possible before work begins.';
 export const CHANNEL_SHORT = 'Email, website forms, WhatsApp Business and SMS are included in the setup fee. There’s no extra setup charge for using more of them.';
 export const CALL_LABEL = 'Request a free call';
 
 const tag = (p) => `<span class="price-amt"><b>${p.main}</b>${[p.unit, ...p.notes].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}${p.proposed ? '<span class="proposed">Proposed, not approved</span>' : ''}</span>`;
 export const priceTag = (s, review) => tag(priceView(s.price, review));
 // A list of services where the whole row opens the service page
-export const serviceRows = (list, review, { prices = true, ids = false, intros = false } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${ids ? ` id="${s.id}"` : ''}><span class="price-name"><b>${esc(s.name)}</b><span>${esc((intros && s.intro) || s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
+export const serviceRows = (list, review, { prices = true, ids = false, intros = false } = {}) => `<div class="price-list">${list.map((s) => `<a class="price-row" href="${s.path}"${ids ? ` id="${s.id}"` : ''}><span class="price-name"><b>${esc(s.name)}</b><span>${esc((intros && (s.card || s.intro)) || s.short)}</span></span>${prices ? priceTag(s, review) : '<span class="price-amt" aria-hidden="true">→</span>'}</a>`).join('')}</div>`;
 
 // Rows with a price and their own action. The name opens the service page, the button opens the form.
 const askRow = (name, lines, price, href, label, about) => `<li class="price-row price-row--ask"><div class="price-name">${name}${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${tag(price)}<a class="btn btn--outline btn--small" href="${href}">${label}<span class="sr-only"> ${esc(about)}</span></a></li>`;

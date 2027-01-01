@@ -85,6 +85,7 @@ if (form) {
     const o = select.selectedOptions[0];
     const css = getComputedStyle(select);
     ruler.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    ruler.letterSpacing = css.letterSpacing === 'normal' ? '0px' : css.letterSpacing;
     const room = select.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
     const shortened = o.dataset.slug !== 'unsure' && o.text !== o.value;
     const show = Boolean(o.value) && (shortened || ruler.measureText(o.text).width > room);

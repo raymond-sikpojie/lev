@@ -74,7 +74,7 @@ test('fees, conditional fees and totals', () => {
   const prices = page('prices.html');
   for (const a of ['€950', '€2,600', '€2,500', '€2,800', '€1,850', '€1,750', '€1,500', '€1,250', '€950–€1,250', '€650', '€300–€450', '€4,100', '€5,950', '€4,650', '€0 a month', '€300 a month', '€450 a month']) assert.ok(prices.includes(a), a);
   assert.match(prices, /no mandatory monthly payment/);
-  for (const [f, html] of pub) for (const m of html.matchAll(/€1,500(.{0,60})/g)) assert.match(m[1], /when bought with/, f);
+  for (const [f, html] of pub) for (const m of html.matchAll(/€1,500(.{0,60})/g)) assert.match(m[1], /when purchased with/, f);
 });
 test('approval control: an unapproved fee and its totals stay hidden', () => {
   const hidden = { kind: 'setup', fee: 777, approved: false };
@@ -107,10 +107,10 @@ test('preview: labelled, not indexed, shows the same approved fees in both versi
 test('enquiry form: short labels keep the full submitted value', () => {
   const contact = page('contact.html');
   for (const [value, label] of [
-    ['Enquiry &amp; Inbox Management + Quote Preparation &amp; Follow-Up', 'Inbox Management + Quoting'],
-    ['Business AI Workspace Setup + Enquiry &amp; Inbox Management + Quote Preparation &amp; Follow-Up', 'AI Workspace + Inbox + Quoting'],
+    ['Customer Enquiry Management + Quote Preparation &amp; Follow-Up', 'Enquiry Management + Quoting'],
+    ['Business AI Workspace Setup + Customer Enquiry Management + Quote Preparation &amp; Follow-Up', 'AI Workspace + Enquiries + Quoting'],
     ['Business AI Workspace Setup + Document Processing &amp; Data Extraction', 'AI Workspace + Documents'],
-    ['Enquiry &amp; Inbox Management + Missed Calls &amp; Customer Support', 'Inbox + Missed Calls &amp; Support'],
+    ['Customer Enquiry Management + Missed Calls &amp; Customer Support', 'Enquiries + Missed Calls &amp; Support'],
     ['Signs, print, windows, doors or fire and security', 'Print, signage, windows, doors &amp; security'],
   ]) assert.match(contact, new RegExp(`<option value="${value.replaceAll('+', '\\+')}"[^>]*>${label.replaceAll('+', '\\+')}</option>`), label);
 });
@@ -124,14 +124,29 @@ test('pricing: every jump link has a target, before the pilot', () => {
 });
 const FOUR = /email[^<]{0,12}website (enquiry )?forms?[^<]{0,12}WhatsApp (Business|message)[^<]{0,12}(SMS|texts)/i;
 test('all four channels are named wherever channel support is described, with no limits or per-channel charge', () => {
-  for (const f of ['index.html', 'services.html', 'prices.html', 'industries/index.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html', ...['enquiry-inbox-management', 'quote-follow-up', 'monitoring-support'].map((x) => `services/${x}/index.html`)]) assert.match(page(f), FOUR, f);
+  for (const f of ['index.html', 'services.html', 'prices.html', 'industries/index.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html', ...['customer-enquiry-management', 'quote-follow-up', 'monitoring-support'].map((x) => `services/${x}/index.html`)]) assert.match(page(f), FOUR, f);
   for (const [f, html] of pub) assert.ok(!/one (email )?inbox|one web form|email or website form|one communication channel|up to three (enquiry )?channels|three-channel|new channels|channels[^<]{0,30}quoted separately/i.test(html), f);
   const prices = page('prices.html');
   assert.match(prices, /Four communication channels included/);
-  for (const q of ['Which communication channels do you support?', 'Do I pay extra to connect more channels?', 'Can I keep my existing business phone number?', 'Can customers reply directly to text messages?', 'Can I use WhatsApp and SMS for quoting without purchasing inbox management?', 'Will AI send messages without my approval?']) assert.equal(prices.split(q).length, 2, q);
-  assert.match(page('services/missed-calls-customer-support/index.html'), /Where two-way SMS is configured/);
+  for (const q of ['Which communication channels do you support?', 'Do I pay extra to connect more channels?', 'Can I keep my existing business phone number?', 'Can customers reply directly to text messages?', 'Can I use WhatsApp and SMS for quoting without purchasing enquiry management?', 'Will AI send messages without my approval?']) assert.equal(prices.split(q).length, 2, q);
+  // Text replies stay conditional until an Irish provider has passed a send-and-reply test
+  for (const [f, html] of pub) assert.ok(!/two-way SMS is configured|reply directly to text messages\?<\/h3><\/summary><p>Yes/i.test(html), f);
+  for (const f of ['index.html', 'services.html', 'prices.html']) assert.match(page(f), /SMS depends on your number and provider/, f);
+  for (const f of ['prices.html', 'services/customer-enquiry-management/index.html', 'services/quote-follow-up/index.html', 'industries/quote-follow-up/index.html', 'industries/accounting-bookkeeping/index.html']) assert.match(page(f), /We don’t promise incoming texts or text replies until/, f);
+  assert.match(page('services/missed-calls-customer-support/index.html'), /Replying to the text itself isn’t available as standard/);
 });
 test('enquiry form: contact methods are optional native checkboxes', () => {
   const boxes = [...page('contact.html').matchAll(/<input type="checkbox" name="customer_contact_methods" value="([^"]+)">/g)].map((m) => m[1]);
   assert.deepEqual(boxes, ['Email', 'Website enquiry form', 'WhatsApp', 'SMS (text messages)', 'Phone calls', 'Other']);
+});
+test('renamed service: no old name, and "inbox" only means an email inbox', () => {
+  for (const [f, text] of [...pub, ...pubExtra]) {
+    const rest = text.replace(/service=(workspace-)?inbox-quotes/g, '').replace(/(data-slug="|\[')(workspace-)?inbox-quotes/g, '').replace(/email inbox/gi, '');
+    assert.ok(!/inbox/i.test(rest), `${f}: ${rest.match(/.{0,40}inbox.{0,40}/i)}`);
+  }
+  const old = '/services/enquiry-inbox-management';
+  const rule = JSON.parse(readFileSync(`${root}vercel.json`, 'utf8')).redirects.find((r) => r.source === old);
+  assert.deepEqual(rule, { source: old, destination: byId.enquiries.path, statusCode: 301 });
+  assert.ok(page('services/customer-enquiry-management/index.html').includes('<link rel="canonical" href="https://levinnovations.ie/services/customer-enquiry-management">'));
+  assert.ok(pubExtra[0][1].includes('/services/customer-enquiry-management<'));
 });
